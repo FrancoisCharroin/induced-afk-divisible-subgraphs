@@ -1,0 +1,1009 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[top=0.62in,bottom=0.64in,left=0.68in,right=0.68in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{placeins}
+\usepackage[hidelinks]{hyperref}
+
+\linespread{0.98}
+\allowdisplaybreaks
+\setlist{itemsep=1pt, topsep=1.5pt, parsep=0pt}
+\setlength{\abovedisplayskip}{4.5pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{4.5pt plus 1pt minus 1pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{7pt plus 2pt minus 2pt}
+\renewcommand{\arraystretch}{0.91}
+
+\makeatletter
+\renewcommand\section{\@startsection {section}{1}{\z@}%
+  {-1.9ex \@plus -0.5ex \@minus -.2ex}%
+  {1.0ex \@plus.2ex}%
+  {\normalfont\large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-1.5ex\@plus -0.4ex \@minus -.2ex}%
+  {0.7ex \@plus .2ex}%
+  {\normalfont\normalsize\bfseries}}
+\makeatother
+
+\theoremstyle{plain}
+\newtheorem{maintheorem}{Theorem}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{klstthm}{Theorem (Kwan--Letzter--Sudakov--Tran {\cite[Theorem~1.2]{KLST2020}})}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{problem}[theorem]{Open Problem}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Dbip}{D_{\mathrm{bip}}}
+\newcommand{\Dlin}{D_{\mathrm{lin}}}
+\newcommand{\CM}{\mathrm{CM}}
+\newcommand{\BCM}{\mathrm{BCM}}
+\newcommand{\KL}{D_{\mathrm{KL}}}
+\newcommand{\Bin}{\mathrm{Bin}}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\Hypergeom}{\mathrm{Hypergeom}}
+
+\title{\vspace{-1.2cm}\textbf{Induced subgraphs with degrees divisible by $q$:}\\
+bipartite linear thresholds, large average degree, and $k$-partite hypergraphs}
+
+\author{Fran\c{c}ois Charroin\thanks{The proof engineering, numerical certification, and Lean~4 formalization reported in this manuscript were developed with AI assistance; every mathematical proof in the text has been checked line by line. Theorem~\ref{thm:bipartite}(a)--(b) is formally verified in Lean~4 parameterized by the Davenport-constant slope hypothesis \texttt{hDav} (with an unconditional instantiation at $q = 2$), the deterministic Fano-plane complement witness $\Dbip(3) \ge 5$ (Proposition~\ref{prop:fano-q3}) is formally verified in Lean~4 (Appendix~\ref{app:formal}), and all finite constants and configuration-model exponents are rigorously certified in interval arithmetic by companion Python scripts.}}
+
+\date{December 2026\vspace{-0.4cm}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We establish an \emph{induced} analogue of the Alon--Friedland--Kalai theorem for arbitrary moduli $q \ge 2$. Call a non-empty induced subgraph $F$ of a graph $G$ \emph{non-trivially $0 \pmod q$} if $q \mid d_F(v)$ and $d_F(v) \ge q$ for every $v \in V(F)$. First, every non-empty finite simple bipartite graph $H$ with $\delta(H) \ge 2q^2 C_q$ contains a non-trivial $0 \pmod q$ induced subgraph, where $C_q = q - 1$ for prime powers $q$ (Olson) and $C_q = q \ln q$ when $q$ is not a prime power (van Emde Boas--Kruyswijk, Meshulam); at $\delta(H) \ge 4q^2 C_q$, we obtain linear order $|V(F)| \ge \frac{1 - 1/\sqrt{2}}{2q}|V(H)| + q$. The proof pairs a five-line uniform-$p$ order-statistic inequality with greedy Davenport zero-sum peeling and safe isolated-vertex pruning, and Theorem~\ref{thm:bipartite}(a)--(b) is formally verified in Lean~4 modulo the Davenport slope bound (with an unconditional instantiation at $q = 2$). Second, combining this result with the induced bipartite extraction theorem of Kwan, Letzter, Sudakov, and Tran yields a finite integer threshold $M(q) < \infty$ forcing a non-trivial $0 \pmod q$ induced subgraph in every non-empty finite simple graph with $d(G) \ge M(q)$ or $\chi(G) \ge M(q) + 1$. Third, a configuration-model first-moment analysis across sparse and linear subset regimes (with all mixed multiples $\{q, 2q, \dots\}$) proves $M(q) \ge \Dbip(q) \ge (1 - o(1))\frac{\sqrt{2\pi}}{e} q^{3/2}$, while a deterministic Fano-plane complement witness gives $M(3) \ge \Dbip(3) \ge 5$ (also formalized in Lean~4) and rigorous interval-arithmetic certification yields $M(4) \ge \Dbip(4) \ge 7$ through $M(16) \ge \Dbip(16) \ge 57$ (pinning $\Dbip(3) \in [5, 20]$ and $\Dbip(4) \in [7, 50]$ alongside sharpened fixed-$p$ upper bounds). Finally, we extend Theorem~\ref{thm:bipartite} to linear and bounded-codegree $k$-partite $k$-uniform hypergraphs, proving $\Dlin(k, q) \le \lceil k(k-1)^{k-1} q^k C_q^{k-1} \rceil$ and polynomial thresholds for bounded link degree, while showing via star links that unbounded codegree defeats independent vertex sampling.
+\end{abstract}
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+A celebrated theorem of Alon, Friedland, and Kalai~\cite{AFK1984} states that for every prime power $q = p^e$, every loopless multigraph (in particular, every simple graph) $G$ on $n \ge 1$ vertices with more than $(q - 1)n$ edges---equivalently, average degree $d(G) > 2(q - 1)$---contains a non-empty (not necessarily induced) subgraph in which every vertex has positive degree divisible by $q$. Their algebraic proof combines the Chevalley--Warning theorem with Olson's theorem on finite abelian $p$-groups~\cite{Olson1969}. For arbitrary integers $q \ge 2$, applying the classical Davenport-constant bound $D(\Z_q^n) - 1 \le n q \ln q$ of van Emde Boas--Kruyswijk~\cite{vEBK1969} and Meshulam~\cite{Meshulam1990} (Lemma~\ref{lem:davenport-peeling}) directly to the edge-incidence vectors $e_u + e_v \in \Z_q^{V(G)}$ immediately gives an unconditional $n$-independent non-induced threshold $d(G) > 2 q \ln q$ (as $e(G) > n q \ln q$ forces $e(G) \ge D(\Z_q^n)$ by integrality). Alon, Friedland, and Kalai~\cite{AFK1984} conjectured that the \emph{sharp} bound $e(G) > (q - 1)n$ (i.e.\ $d(G) > 2(q - 1)$) holds for every integer $q \ge 2$---a conjecture recently disproved for $q = 6$ by Bo Ning~\cite{Ning2026}, building on the disproof of the van Emde Boas--Kruyswijk conjecture on the Davenport constant by Gao, Geroldinger, Wang, and Zeng~\cite{GGWZ2026}. In the non-induced regular setting, Pyber, R\"odl, and Szemer\'edi~\cite{PRS1995} and Janzer and Sudakov~\cite{JS2023} resolved the Erd\H{o}s--Sauer problem by showing that forcing a non-empty $r$-regular subgraph ($r \ge 3$) requires average degree $\Theta_r(\log\log n)$.
+
+By contrast, far less is known for \emph{induced} subgraphs with modular degree constraints. For residue $1 \pmod q$ (notably odd degrees, $q = 2$), a single edge $K_2$ already suffices at $\delta(G) \ge 1$, so the central problem is order maximization. Following Caro's conjecture~\cite{Caro1994} and foundational work of Scott~\cite{Scott1992,Scott2001}, Radcliffe and Scott~\cite{RS1995}, and Berman, Radcliffe, Scott, Wang, and Wargo~\cite{BRSWW1997}, Ferber and Krivelevich~\cite{FK2022} proved that every $n$-vertex graph without isolated vertices contains an odd induced subgraph of order $\Omega(n)$---recently sharpened to $n/5$ by Zeng~\cite{Zeng2026}, and extended to arbitrary vertex parity prescriptions at order $2n/21$ by Ai, Guo, Gutin, Hao, and Yeo~\cite{AGGHY2025} and $2n/11$ by Guo, Gutin, Hao, Shi, Zhang, and Zhou~\cite{GGHSZZ2026}. In bipartite graphs without isolated vertices, Hunter~\cite{Hunter2023} resolved a conjecture of Scott~\cite{Scott2001} by proving via a dyadic pigeonhole argument that every such graph contains an induced subgraph of order $(1/3 - o(1))n/q$ with all degrees $\equiv 1 \pmod q$, and Oh~\cite{Oh2026} tightened this to $(1 - o(1))n/q$ when $\log(\Delta/\delta) = o(q)$ or the parts are unbalanced (while refuting strict $n/q$ for $q \in \{2, 3, 4\}$). Because residue $1 \pmod q$ allows degree-$1$ leaves, its extremal structure and dyadic-pigeonhole methods are fundamentally complementary to our non-trivial $0 \pmod q$ regime below, where every vertex in a witness must have degree at least $q$. For residue $0 \pmod q$ when degree-$0$ isolated vertices are permitted, existence is trivial via $K_1$, and Gallai's classical partition theorem~\cite[Problem~5.17]{Lovasz1979} partitions $V(G)$ into two induced subgraphs with all degrees even; in a distinct zero-sum direction, Caro, Krasikov, and Roditty~\cite{CKR1994} studied vertex partitions into induced subgraphs whose \emph{edge counts} $e(G[V_i])$ are divisible by $q$.
+
+When isolated vertices are \emph{forbidden}, the $0 \pmod q$ induced subgraph problem changes character completely. Define a \emph{non-trivial $0 \pmod q$ induced subgraph} of a simple graph $G$ to be a non-empty induced subgraph $F = G[S]$ such that
+\[
+  d_F(v) \equiv 0 \pmod q \quad \text{and} \quad d_F(v) \ge q \qquad \text{for every } v \in V(F).
+\]
+For $q = 2$, any graph of average degree $d(G) \ge 2$ contains a cycle, and a shortest cycle is an induced $2$-regular subgraph. For $q \ge 3$, however, no short-cycle shortcut exists: every witness must have minimum degree at least $q$, and even the existence of a constant ($n$-independent) degree threshold forcing a single non-trivial $0 \pmod q$ induced subgraph appears to have been open.
+
+\begin{definition}[Induced AFK thresholds]\label{def:thresholds}
+For an integer $q \ge 2$:
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em]
+  \item Let $\Dbip(q)$ be the smallest integer $D \ge 1$ such that every non-empty finite simple bipartite graph $H$ with minimum degree $\delta(H) \ge D$ contains a non-trivial $0 \pmod q$ induced subgraph.
+  \item Let $M(q)$ be the smallest integer $M \ge 1$ such that every non-empty finite simple graph $G$ with average degree $d(G) = 2e(G)/|V(G)| \ge M$ contains a non-trivial $0 \pmod q$ induced subgraph.
+\end{enumerate}
+\end{definition}
+
+Once Theorems~\ref{thm:bipartite}(a) and~\ref{thm:general} show that the corresponding sets of forcing integers in $\Z_{\ge 1}$ are non-empty, both $\Dbip(q)$ and $M(q)$ are well-defined positive integers by the well-ordering of $\Z_{\ge 1}$. Letting $\mathcal{F}_q$ denote the class of non-empty finite simple graphs containing no non-trivial $0 \pmod q$ induced subgraph, the integer definition immediately gives $\sup_{G \in \mathcal{F}_q} d(G) \in [M(q) - 1, M(q)]$, with the right endpoint $M(q)$ possible only when the supremum is unattained. Since $K_2 \in \mathcal{F}_q$ is bipartite with $\delta(K_2) = d(K_2) = 1$, we have $\Dbip(q) \ge 2$ and $M(q) \ge 2$ for every $q \ge 2$; at $q = 2$, every non-empty finite simple graph with $d(G) \ge 2$ contains an induced shortest cycle (while trees satisfy $d(T_n) = 2 - 2/n \to 2$), so $\Dbip(2) = M(2) = 2$. Moreover, for every $q \ge 2$, minimality of $\Dbip(q)$ yields a non-empty witness-free bipartite graph $H \in \mathcal{F}_q$ with $\delta(H) \ge \Dbip(q) - 1$; because $d(H) \ge \delta(H)$ for every non-empty graph (with no regularity assumption needed), we have $d(H) \ge \Dbip(q) - 1$, forcing $M(q) > \Dbip(q) - 1$ and hence $M(q) \ge \Dbip(q)$ by integrality. By the same integrality argument, any non-empty $d_{\max}$-regular witness-free simple graph $G \in \mathcal{F}_q$ has $d(G) = d_{\max}$, giving $M(q) \ge d_{\max} + 1$ (and $\Dbip(q) \ge d_{\max} + 1$ if $G$ is bipartite). Our main results establish polynomial upper bounds on $\Dbip(q)$ with linear-size witnesses, finiteness of $M(q)$ for all $q \ge 2$, matching superlinear lower bounds $\Omega(q^{3/2})$ for both $\Dbip(q)$ and $M(q)$, and extensions to $k$-partite $k$-uniform hypergraphs.
+
+To state Theorem~\ref{thm:bipartite} cleanly without relying on unrefereed results, recall that the \emph{Davenport constant} $D(\Gamma)$ of a finite abelian group $\Gamma$ is the smallest integer $t$ such that every sequence of length $t$ in $\Gamma$ (repetitions allowed) contains a non-empty subsequence summing to $0$. Define the unconditional Davenport slope
+\begin{equation}\label{eq:Cq}
+  C_q \;:=\;
+  \begin{cases}
+    q - 1 & \text{if } q = p^e \text{ is a prime power \cite{Olson1969}},\\[3pt]
+    q \ln q & \text{if } q \text{ is not a prime power \cite{vEBK1969,Meshulam1990}}.
+  \end{cases}
+\end{equation}
+As verified in Lemma~\ref{lem:davenport-peeling}, $D(\Z_q^a) - 1 \le C_q a$ holds for \emph{all} integers $a \ge 0$, including $a = 0$.
+
+\begin{maintheorem}[Bipartite Linear Induced AFK Theorem]\label{thm:bipartite}
+Let $q \ge 2$ be an integer, and let $C_q$ be given by~\eqref{eq:Cq} (or, more generally, let $C \ge 1$ be any real number satisfying $D(\Z_q^a) - 1 \le C a$ for all integers $a \ge 0$, with $C_q$ replaced by $C$ in~(a)--(b) below). Let $H = (L, R)$ be a non-empty finite simple bipartite graph with $|L| \le |R|$ in which every vertex $u \in R$ has degree $d_H(u) \ge \delta$.
+\begin{enumerate}[label=(\alph*), leftmargin=2.2em]
+  \item \emph{(Existence.)} If $\delta \ge 2 q^2 C_q$, then $H$ contains a non-trivial $0 \pmod q$ induced subgraph $F$. In particular,
+  \[
+    \Dbip(q) \;\le\; \lceil 2 q^2 C_q \rceil \;=\;
+    \begin{cases}
+      2 q^2 (q - 1) & \text{if } q \text{ is a prime power},\\
+      \lceil 2 q^3 \ln q \rceil & \text{if } q \text{ is not a prime power},
+    \end{cases}
+  \]
+  and the universal bound $\Dbip(q) \le \lceil 2 q^3 \ln q \rceil$ holds for every integer $q \ge 2$.
+  \item \emph{(Linear order.)} If $\delta \ge 4 q^2 C_q$, then $H$ contains a non-trivial $0 \pmod q$ induced subgraph $F$ of order
+  \[
+    |V(F)| \;\ge\; \frac{1 - 1/\sqrt{2}}{2q}\,|V(H)| + q \;>\; \frac{0.1464}{q}\,|V(H)| + q.
+  \]
+  \item \emph{(Sharpened finite constants.)} Interval-certified fixed-$p$ binomial optimization improves the small-$q$ thresholds unconditionally to $\Dbip(3) \le 20$, $\Dbip(4) \le 50$, $\Dbip(5) \le 97$, $\Dbip(6) \le 357$, $\Dbip(7) \le 256$, $\Dbip(8) \le 380$, $\Dbip(9) \le 546$, $\Dbip(10) \le 1{,}955$, $\Dbip(12) \le 3{,}807$, and $\Dbip(16) \le 3{,}980$.
+\end{enumerate}
+\end{maintheorem}
+
+Even at $q = 2$, part~(b) gives a linear-size induced subgraph with all degrees positive and even (no isolated vertices allowed), which does not follow from Gallai's partition theorem~\cite[Problem~5.17]{Lovasz1979} or shortest cycles. Note also that Theorem~\ref{thm:bipartite} requires only a one-sided minimum-degree condition on the larger part $R$.
+
+\begin{remark}[Conditional $O(q^3)$ bound for non-prime-power $q$]\label{rem:wang}
+When $q$ is not a prime power, Gao, Geroldinger, Wang, and Zeng~\cite{GGWZ2026} recently disproved the van Emde Boas--Kruyswijk conjecture $D(\Z_q^a) = a(q - 1) + 1$, showing that the linear Davenport slope genuinely exceeds $q - 1$. In the upper-bound direction, Guoqing Wang~\cite{Wang2026} announced the general Davenport constant bound $D(\Gamma) \le \frac{16}{5}\, r(\Gamma)\exp(\Gamma)$ for every finite abelian group $\Gamma$ of rank $r(\Gamma)$, which yields $D(\Z_q^a) - 1 \le \frac{16}{5} q a$ for all $a \ge 0$. Conditional on~\cite{Wang2026}, substituting $C = \frac{16}{5} q$ directly into Theorem~\ref{thm:bipartite} removes the $\ln q$ factor for non-prime-power moduli, giving
+\[
+  \Dbip(q) \;\le\; \left\lceil \frac{32}{5} q^3 \right\rceil \qquad \text{for every integer } q \ge 2.
+\]
+Numerically, $q \ln q < \frac{16}{5} q$ holds for all $q \le 24$ (since $e^{16/5} \approx 24.53$), and $q = 25 = 5^2$ is a prime power where Olson's bound $C_{25} = 24$ already applies; thus the classical bound~\cite{vEBK1969,Meshulam1990} remains sharper for all non-prime-power moduli $q \in \{6, 10, 12, \dots, 24\}$, while~\cite{Wang2026} improves upon it for all non-prime-power $q \ge 26$. All main theorems in this paper remain completely unconditional and rely solely on~\cite{Olson1969,vEBK1969,Meshulam1990}.
+\end{remark}
+
+Combining Theorem~\ref{thm:bipartite} with the induced bipartite extraction theorem of Kwan, Letzter, Sudakov, and Tran~\cite{KLST2020} (resolving a conjecture of Esperet, Kang, and Thomass\'e~\cite{EKT2019}) immediately resolves the general-graph threshold in two links.
+
+\begin{maintheorem}[General Graph Induced AFK Theorem]\label{thm:general}
+For every integer $q \ge 2$, the integer threshold $M(q)$ is finite: every non-empty finite simple graph $G$ with average degree $d(G) \ge M(q)$---and hence every non-empty finite simple graph with chromatic number $\chi(G) \ge M(q) + 1$---contains a non-trivial $0 \pmod q$ induced subgraph. Quantitatively, letting $c_{K_{q+1}} > 0$ be the constant from Theorem~1.2 of~\cite{KLST2020} for $H = K_{q+1}$ (normalized for natural logarithms and valid for all $d \ge e^e$) and setting $y_q := \max\bigl(e,\, 2 \Dbip(q) / c_{K_{q+1}}\bigr)$, one has
+\[
+  M(q) \;\le\; \bigl\lceil 2 \exp\!\bigl(y_q \ln y_q\bigr) \bigr\rceil.
+\]
+\end{maintheorem}
+
+Strikingly, whereas forcing a non-induced $r$-regular subgraph ($r \ge 3$) requires average degree $\Theta_r(\log\log n)$~\cite{PRS1995,JS2023}, relaxing exact regularity to $0 \pmod q$ restores an $n$-independent threshold even in the \emph{induced} setting.
+
+In the opposite direction, one might ask whether $\Dbip(q)$ or $M(q)$ can be linear in $q$, as in the non-induced AFK theorem ($2(q-1)$ for prime powers). Our third theorem proves that the induced threshold is strictly \emph{superlinear} in $q$, even for bipartite graphs.
+
+\begin{maintheorem}[Superlinear Lower Bound]\label{thm:lower}
+As $q \to \infty$,
+\[
+  M(q) \;\ge\; \Dbip(q) \;\ge\; (1 - o(1))\,\frac{\sqrt{2\pi}}{e}\, q^{3/2} \;\approx\; 0.9221\, q^{3/2}.
+\]
+More precisely, for every $\eta \in (0, 1)$, all sufficiently large $q$, and any integer $d \in \bigl[3q,\, (1 - \eta)\frac{\sqrt{2\pi}}{e} q^{3/2}\bigr]$ with $d \equiv \lfloor q/2 \rfloor \pmod q$, both a uniformly random simple $d$-regular graph $G_{n,d}$ (with $dn$ even) and a uniformly random simple $d$-regular bipartite graph $B_{n,n,d}$ asymptotically almost surely contain no non-trivial $0 \pmod q$ induced subgraph. Explicitly, for small moduli,
+\begin{gather*}
+  \Dbip(3) \ge 5, \quad \Dbip(4) \ge 7, \quad \Dbip(5) \ge 10, \quad \Dbip(6) \ge 12, \quad \Dbip(7) \ge 16, \\
+  \Dbip(8) \ge 20, \quad \Dbip(9) \ge 23, \quad \Dbip(10) \ge 28, \quad \Dbip(12) \ge 36, \quad \Dbip(16) \ge 57,
+\end{gather*}
+and the same lower bounds hold for $M(q)$ (via Proposition~\ref{prop:fano-q3} for $q = 3$ and rigorous interval-arithmetic certification of the configuration-model exponents for $q \ge 4$). In particular, $5 \le \Dbip(3) \le 20$ and $7 \le \Dbip(4) \le 50$.
+\end{maintheorem}
+
+Table~\ref{tab:master} summarizes our certified unconditional upper and lower bounds across $2 \le q \le 50$.
+
+\begin{table}[htbp]
+\centering
+\caption{Certified unconditional upper and lower bounds on $\Dbip(q)$ (and lower bounds on $M(q)$). Here PP indicates prime powers ($C_q = q - 1$, Olson~\cite{Olson1969}) and Non-PP indicates non-prime-power moduli ($C_q = q\ln q$, van Emde Boas--Kruyswijk~\cite{vEBK1969} / Meshulam~\cite{Meshulam1990}). The column marked $\dagger$ records the conditional bound $\lceil \frac{32}{5} q^3 \rceil$ from Wang's preprint~\cite{Wang2026} (Remark~\ref{rem:wang}); the last column lists the linear-size coefficient $\frac{1 - 1/\sqrt{2}}{2q}$ at $\delta \ge 4q^2 C_q$. All fixed-$p$ and lower-bound entries are certified in interval arithmetic by \texttt{scripts/certify\_afk.py}.}\label{tab:master}
+\vspace{2pt}
+\footnotesize
+\begin{tabular}{@{}r c r r r r r r@{}}
+\toprule
+$q$ & Type & $C_q$ & Lower bound & Fixed-$p$ UB & $2q^2 C_q$ & Wang~\cite{Wang2026}$^\dagger$ & Lin.\ coeff. \\
+\midrule
+2  & PP     & 1.000   & 2          & 5$^*$  & 8       & ---     & 0.07322 \\
+3  & PP     & 2.000   & 5$^\ddagger$ & 20   & 36      & ---     & 0.04882 \\
+4  & PP     & 3.000   & 7          & 50     & 96      & ---     & 0.03661 \\
+5  & PP     & 4.000   & 10         & 97     & 200     & ---     & 0.02929 \\
+6  & Non-PP & 10.751  & 12         & 357    & 775     & 1,383   & 0.02441 \\
+7  & PP     & 6.000   & 16         & 256    & 588     & ---     & 0.02092 \\
+8  & PP     & 7.000   & 20         & 380    & 896     & ---     & 0.01831 \\
+9  & PP     & 8.000   & 23         & 546    & 1,296   & ---     & 0.01627 \\
+10 & Non-PP & 23.026  & 28         & 1,955  & 4,606   & 6,400   & 0.01464 \\
+12 & Non-PP & 29.819  & 36         & 3,807  & 8,588   & 11,060  & 0.01220 \\
+16 & PP     & 15.000  & 57         & 3,980  & 7,680   & ---     & 0.00915 \\
+25 & PP     & 24.000  & ---        & ---    & 30,000  & ---     & 0.00586 \\
+50 & Non-PP & 195.601 & ---        & ---    & 978,006 & 800,000 & 0.00293 \\
+\bottomrule
+\end{tabular}
+\vspace{2pt}
+\begin{flushleft}
+\footnotesize $^*$For $q = 2$, a shortest cycle gives the exact threshold $\Dbip(2) = M(2) = 2$; fixed-$p$ yields linear-size witnesses at $\delta \ge 5$.\\
+$^\ddagger$For $q = 3$, $\Dbip(3) \ge 5$ and $M(3) \ge 5$ are proved deterministically via the $14$-vertex $4$-regular bipartite complement of the Fano plane $\mathrm{PG}(2, 2)$ (Proposition~\ref{prop:fano-q3}; formally verified in \texttt{lean/HeawoodMod3.lean} and exhaustively checked in \texttt{scripts/certify\_afk.py}).
+\end{flushleft}
+\end{table}
+
+Finally, we extend Theorem~\ref{thm:bipartite} to $k$-partite $k$-uniform hypergraphs ($k \ge 3$). Here the vertex degree $d_H(v)$ counts hyperedges containing $v$, the \emph{maximum pair codegree} $\Delta_2(H)$ is the maximum number of hyperedges containing any given pair of distinct vertices, and $H$ is \emph{linear} if $\Delta_2(H) \le 1$. Mirroring Definition~\ref{def:thresholds}(i), for integers $k \ge 3$ and $q \ge 2$, let $\Dlin(k, q)$ denote the smallest integer $D \ge 1$ such that every non-empty finite simple linear $k$-partite $k$-uniform hypergraph $H$ with minimum vertex degree $\delta_1(H) \ge D$ contains a non-empty induced subhypergraph $F$ in which every vertex has positive degree divisible by $q$.
+
+\begin{maintheorem}[$k$-Partite $k$-Uniform Hypergraphs]\label{thm:hypergraph}
+Let $k \ge 3$, $q \ge 2$, and $\Delta \ge 1$ be integers, and let $H = (V_1, \dots, V_k)$ be a non-empty finite simple $k$-partite $k$-uniform hypergraph with $|V_k| = \max_{1 \le i \le k} |V_i|$ such that every $u \in V_k$ has vertex degree $d_H(u) \ge D$.
+\begin{enumerate}[label=(\alph*), leftmargin=2.2em]
+  \item \emph{(Linear hypergraphs.)} If every pair $\{u, v\}$ with $u \in V_k$ and $v \in \bigcup_{i=1}^{k-1} V_i$ lies in at most one hyperedge (equivalently, $\Delta_1(L_u) \le 1$ for every $u \in V_k$; in particular, if $H$ is linear) and
+  \[
+    D \;\ge\; k(k-1)^{k-1} q^k C_q^{k-1},
+  \]
+  then $H$ contains a non-empty induced subhypergraph $F$ with all vertex degrees positive and divisible by $q$ (hence $\delta_1(F) \ge q$). In particular,
+  \[
+    \Dlin(k, q) \;\le\; \bigl\lceil k(k-1)^{k-1} q^k C_q^{k-1} \bigr\rceil,
+  \]
+  and the formula $k(k-1)^{k-1} q^k C_q^{k-1}$ specializes identically to $2 q^2 C_q$ at $k = 2$.
+  \item \emph{(Bounded codegree.)} If $\Delta_2(H) \le \Delta$ (more weakly, if the link $(k-1)$-graph $L_u$ of every $u \in V_k$ satisfies $\Delta_1(L_u) \le \Delta$) and
+  \[
+    D \;\ge\; D_0(k, q, \Delta) \;:=\; \max\!\Bigl(32 q\bigl(1 + (k-2)\Delta(\Delta-1)\bigr),\; 16(k-1) q^3 C_q\Bigr) \cdot p_1^{-(k-2)},
+  \]
+  where $p_1 := \min\!\bigl(\frac{1}{2\Delta},\, \frac{1}{4(k-1)q C_q}\bigr)$, then $H$ contains a non-empty induced subhypergraph $F$ with $\delta_1(F) \ge q$, $q \mid d_F(v)$ for all $v \in V(F)$, and linear order
+  \[
+    |V(F)| \;\ge\; \frac{13}{32 k q}\,|V(H)| + (k - 1)\left\lceil \frac{q}{\Delta} \right\rceil.
+  \]
+\end{enumerate}
+\end{maintheorem}
+
+As we show in Proposition~\ref{prop:star-obstruction}, some codegree control is genuinely necessary for independent vertex sampling: if every link $L_u$ ($u \in V_k$) is contained in $\{v^*(u)\} \times V_2 \times \dots \times V_{k-1}$ for some hub vertex $v^*(u) \in V_1$ (for instance, a star $L_u \cong K_{1, D}$ when $k = 3$), then for any independent sampling probabilities $(p_1, \dots, p_{k-1}) \in (0, 1)^{k-1}$ and every $D \ge 1$, the universal bound $\Prob(d_A(u) \equiv 0 \pmod q,\, d_A(u) \ge q) \le p_1 < C_q \sum_{i=1}^{k-1} p_i$ forces $\E[|B(A)| - C_q |A|] < 0$ (and for $k = 3$ with $L_u \cong K_{1, D}$ and fixed $p_1, p_2 \in (0, 1)$, $\Prob(u \in B(A)) = p_1/q + o_D(1)$ as $D \to \infty$).
+
+\medskip
+\noindent\textbf{Organization.}
+Section~\ref{sec:bipartite} proves Theorem~\ref{thm:bipartite} and discusses interval-certified fixed-$p$ optimization and binary Davenport tightness. Section~\ref{sec:general} proves Theorem~\ref{thm:general}. Section~\ref{sec:lower} gives the complete configuration-model proof of Theorem~\ref{thm:lower} across both sparse and linear regimes, together with the deterministic Fano-plane witness for $q = 3$ and interval-arithmetic certification for $4 \le q \le 16$. Section~\ref{sec:hypergraph} proves Theorem~\ref{thm:hypergraph} and the star-link obstruction. Section~\ref{sec:open} collects open problems, including our $13$-vertex parity obstruction for non-zero residues $r \ge 3$ and the quadratic bit-$1$ obstruction at $q = 4$ in dense Ramsey graphs. Appendix~\ref{app:formal} documents our Lean~4 formalizations of Theorem~\ref{thm:bipartite}(a)--(b) (parameterized by the Davenport slope hypothesis \texttt{hDav}, with an unconditional $q = 2$ instantiation) and Proposition~\ref{prop:fano-q3}, together with our interval-arithmetic computational certificates and fixed-$p$ witness table.
+
+%==============================================================================
+\section{Bipartite Linear Induced AFK: Proof of Theorem~\ref{thm:bipartite}}\label{sec:bipartite}
+%==============================================================================
+
+If one samples a random subset $A \subseteq L$ with a \emph{fixed} probability $p$, then $\Bin(m, p)$ concentrates on an interval of width $O(\sqrt{mp})$, so when $mp$ lies near $(j + \frac{1}{2})q$ the probability $\Prob(\Bin(m, p) \equiv 0 \pmod q)$ can dip far below $1/q$ unless $mp \gg q^2$ (forcing $D \gtrsim q^4$). Averaging over a uniform random probability $p \sim \Unif[0, p_{\max}]$ completely eliminates these troughs in five lines without Fourier analysis.
+
+\begin{lemma}[Uniform-$p$ Order-Statistic Lemma]\label{lem:order-stat}
+Let $m \ge 0$ and $q \ge 2$ be integers, and let $p_{\max} \in (0, 1]$. For $0 \le j \le m$, define
+\[
+  a_j \;:=\; \frac{1}{p_{\max}} \int_0^{p_{\max}} \binom{m}{j} p^j (1 - p)^{m - j}\, dp.
+\]
+Then:
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em]
+  \item \emph{(Beta-Binomial tail identity.)} For every $0 \le j \le m$,
+  \[
+    a_j \;=\; \frac{1}{(m + 1) p_{\max}} \sum_{r = j + 1}^{m + 1} \binom{m + 1}{r} p_{\max}^r (1 - p_{\max})^{m + 1 - r} \;=\; \frac{\Prob\bigl(\Bin(m + 1, p_{\max}) \ge j + 1\bigr)}{(m + 1) p_{\max}}.
+  \]
+  \item \emph{(Monotonicity, normalization, and peak bound.)} One has $a_0 \ge a_1 \ge \dots \ge a_m \ge 0$, $\sum_{j=0}^{m} a_j = 1$, and $a_0 \le \frac{1}{(m + 1) p_{\max}}$.
+  \item \emph{(Uniform modular lower bound.)} Both for positive multiples of $q$ and for every nonzero residue $r \in \{1, \dots, q - 1\}$,
+  \[
+    \sum_{\substack{q \le j \le m \\ j \equiv 0 \pmod q}} a_j \;\ge\; \frac{1}{q} - \frac{1}{(m + 1) p_{\max}},
+    \qquad
+    \sum_{\substack{0 \le j \le m \\ j \equiv r \pmod q}} a_j \;\ge\; \frac{1}{q} - \frac{1}{(m + 1) p_{\max}}.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Write $b_{n, r}(p) := \binom{n}{r} p^r (1 - p)^{n - r}$ and $F_j(p) := \frac{1}{m+1} \sum_{r = j + 1}^{m + 1} b_{m+1, r}(p)$. Using the binomial absorption identities $(m+1)\binom{m}{r-1} = r\binom{m+1}{r}$ and $(m+1)\binom{m}{r} = (m+1-r)\binom{m+1}{r}$, differentiation gives
+\[
+  \frac{1}{m+1}\, b'_{m+1, r}(p) \;=\; b_{m, r-1}(p) - b_{m, r}(p) \qquad (1 \le r \le m),
+\]
+while $\frac{1}{m+1}\, b'_{m+1, m+1}(p) = p^m = b_{m, m}(p)$. Summing over $r = j + 1, \dots, m + 1$ telescopes to $F'_j(p) = b_{m, j}(p)$. Since $F_j(0) = 0$ (every term has $r \ge 1$), the Fundamental Theorem of Calculus yields $\int_0^{p_{\max}} b_{m, j}(p)\, dp = F_j(p_{\max})$, proving~(i).
+
+(ii) Since $p_{\max} \in (0, 1]$, every summand in~(i) is nonnegative; increasing $j$ shrinks the index range $\{j+1, \dots, m+1\}$, so $a_0 \ge a_1 \ge \dots \ge a_m \ge 0$. Summing $\sum_{j=0}^m b_{m, j}(p) = (p + (1 - p))^m = 1$ inside the integral gives $\sum_{j=0}^m a_j = 1$. Finally, $\Prob(\Bin(m+1, p_{\max}) \ge 1) \le 1$, so $a_0 \le \frac{1}{(m+1)p_{\max}}$.
+
+(iii) For $r = 0$, partition $\{0, \dots, m\}$ into $\{j < q\}$ and $\{j \ge q\}$. By monotonicity~(ii), each $j < q$ satisfies $a_j \le a_0$, so $\sum_{j < q} a_j \le q a_0$. Every $j \ge q$ lies in a block $[k, k + q - 1]$ where $k = \lfloor j/q \rfloor q$ satisfies $q \le k \le m$ and $k \equiv 0 \pmod q$; monotonicity gives $a_j \le a_k$, and each block contains at most $q$ integers, so
+\[
+  1 \;=\; \sum_{j = 0}^{m} a_j \;=\; \sum_{j < q} a_j + \sum_{j \ge q} a_j \;\le\; q a_0 + q \sum_{\substack{q \le k \le m \\ k \equiv 0 \pmod q}} a_k.
+\]
+Dividing by $q$ and applying $a_0 \le \frac{1}{(m+1)p_{\max}}$ gives the first inequality. For $1 \le r \le q - 1$, splitting at $j < r$ (at most $r < q$ terms, each $\le a_0$) and grouping $j \ge r$ by $k = r + \lfloor (j - r)/q \rfloor q$ yields $1 \le r a_0 + q \sum_{j \equiv r \pmod q} a_j \le q a_0 + q \sum_{j \equiv r \pmod q} a_j$, giving the second inequality.
+\end{proof}
+
+Next we record the exact universal Davenport slope bound and greedy zero-sum peeling.
+
+\begin{lemma}[Universal Davenport Slope and Greedy Peeling]\label{lem:davenport-peeling}
+For every integer $q \ge 2$ and every integer $a \ge 0$, the Davenport constant of $\Z_q^a$ satisfies
+\begin{equation}\label{eq:dav-universal}
+  D(\Z_q^a) - 1 \;\le\; C_q\, a,
+\end{equation}
+where $C_q$ is defined by~\eqref{eq:Cq} (and $D(\Z_q^a) - 1 \le (q\ln q) a$ holds universally for all integers $q \ge 2$ and $a \ge 0$). Moreover, for any real $C \ge 0$ satisfying $D(\Z_q^{|A|}) - 1 \le C |A|$, any finite sets $A, B$, and any map $w \colon B \to \Z_q^A$, there exists a subset $S_B \subseteq B$ such that
+\[
+  \sum_{u \in S_B} w(u) \;=\; 0 \quad \text{in } \Z_q^A, \qquad \text{and} \qquad |S_B| \;\ge\; |B| - C |A|.
+\]
+\end{lemma}
+
+\begin{proof}
+At $a = 0$, $\Z_q^0 = \{0\}$ has $D(\{0\}) = 1$, so $D(\Z_q^0) - 1 = 0 \le 0$. For $a \ge 1$: if $q$ is a prime power, Olson~\cite{Olson1969} proved $D(\Z_q^a) = a(q - 1) + 1$, giving equality in~\eqref{eq:dav-universal}. For general $q \ge 2$, van Emde Boas--Kruyswijk~\cite{vEBK1969} and Meshulam~\cite{Meshulam1990} proved $D(\Gamma) \le \exp(\Gamma)\bigl(1 + \ln(|\Gamma| / \exp(\Gamma))\bigr)$; for $\Gamma = \Z_q^a$ this gives
+\[
+  D(\Z_q^a) - 1 \;\le\; q\bigl(1 + (a - 1)\ln q\bigr) - 1 \;=\; (q \ln q) a - (q \ln q - q + 1) \;\le\; (q \ln q) a,
+\]
+since $q \ln q - q + 1 = \int_1^q \ln t\, dt \ge 0$ for all $q \ge 1$.
+
+For greedy peeling, we induct strongly on $|B|$. If $|B| \le C |A|$, take $S_B = \emptyset$. If $|B| > C |A|$, then because $|B|$ and $D(\Z_q^{|A|}) - 1$ are integers and $D(\Z_q^{|A|}) - 1 \le C |A| < |B|$, we have $|B| \ge D(\Z_q^{|A|})$. By definition of the Davenport constant, there exists a non-empty subset $U \subseteq B$ with $\sum_{u \in U} w(u) = 0$ in $\Z_q^A$. Since $|B \setminus U| < |B|$, the induction hypothesis yields $S' \subseteq B \setminus U$ with $\sum_{u \in S'} w(u) = 0$ and $|S'| \ge |B \setminus U| - C |A|$. Setting $S_B := S' \cup U$ preserves zero sum by additivity and gives $|S_B| = |S'| + |U| \ge |B \setminus U| + |U| - C |A| = |B| - C |A|$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bipartite}(a)--(b)]
+Let $C \ge 1$ satisfy $D(\Z_q^a) - 1 \le C a$ for all $a \ge 0$, and fix any parameter $p_{\max} \in (0, 1]$ such that
+\[
+  \gamma \;:=\; \frac{1}{q} - \frac{1}{(\delta + 1) p_{\max}} - \frac{C p_{\max}}{2} \;>\; 0.
+\]
+Sample $p \sim \Unif[0, p_{\max}]$, and conditionally on $p$, include each vertex $v \in L$ in $A \subseteq L$ independently with probability $p$. Define $B(A) := \{u \in R : d_A(u) \equiv 0 \pmod q \text{ and } d_A(u) \ge q\}$.
+For each $u \in R$, let $m_u := d_H(u) \ge \delta$. Conditionally on $p$, $d_A(u) \sim \Bin(m_u, p)$, so Lemma~\ref{lem:order-stat}(iii) gives
+\[
+  \Prob\bigl(u \in B(A)\bigr) \;=\; \sum_{\substack{q \le j \le m_u \\ j \equiv 0 \pmod q}} a_j(m_u) \;\ge\; \frac{1}{q} - \frac{1}{(m_u + 1) p_{\max}} \;\ge\; \frac{1}{q} - \frac{1}{(\delta + 1) p_{\max}}.
+\]
+Meanwhile, $\E[|A|] = \E[p]|L| = \frac{p_{\max}}{2} |L| \le \frac{p_{\max}}{2} |R|$. By linearity of expectation,
+\[
+  \E\bigl[|B(A)| - C |A|\bigr] \;\ge\; |R|\left(\frac{1}{q} - \frac{1}{(\delta + 1) p_{\max}} - \frac{C p_{\max}}{2}\right) \;=\; \gamma |R| \;>\; 0.
+\]
+Hence there exists a deterministic subset $A \subseteq L$ with $|B(A)| - C |A| \ge \gamma |R|$.
+
+For each $u \in B(A)$, define its mod-$q$ incidence vector $w(u) \in \Z_q^A$ by $w(u)_v := \mathbf{1}_{uv \in E(H)} \pmod q$. Applying Lemma~\ref{lem:davenport-peeling} to $A, B(A), w$ yields a subset $S_B \subseteq B(A)$ such that
+\[
+  \sum_{u \in S_B} w(u) \;=\; 0 \text{ in } \Z_q^A \qquad \text{and} \qquad |S_B| \;\ge\; |B(A)| - C |A| \;\ge\; \gamma |R| \;>\; 0.
+\]
+In particular, $S_B \neq \emptyset$, and for every $v \in A$ we have $d_{S_B}(v) \equiv 0 \pmod q$.
+
+Now perform \emph{safe isolation pruning}: set $A' := \{v \in A : d_{S_B}(v) > 0\}$ and $F := H[A' \cup S_B]$. Since $H$ is bipartite on $(L, R)$, both $A'$ and $S_B$ are independent sets in $F$.
+\begin{itemize}[leftmargin=1.8em]
+  \item Every $v \in A'$ has $d_F(v) = d_{S_B}(v)$, which is positive and divisible by $q$, hence $d_F(v) \ge q$.
+  \item Every removed vertex $v \in A \setminus A'$ has \emph{zero} neighbors in $S_B$, so removing $A \setminus A'$ does not change $d_{A'}(u) = d_A(u)$ for any $u \in S_B$. Since $S_B \subseteq B(A)$, every $u \in S_B$ satisfies $d_F(u) = d_A(u) \equiv 0 \pmod q$ and $d_F(u) \ge q$.
+\end{itemize}
+Because $S_B$ is non-empty, picking any $u_0 \in S_B$ forces $|A'| \ge d_F(u_0) \ge q$, so
+\begin{equation}\label{eq:F-size-param}
+  |V(F)| \;=\; |S_B| + |A'| \;\ge\; \gamma |R| + q.
+\end{equation}
+
+To deduce~(a), assume $\delta \ge 2 q^2 C$ and choose $p_{\max} := \sqrt{\frac{2}{(\delta + 1) C}}$. Since $q \ge 2$ and $C \ge 1$, we have $(\delta + 1) C > 2 q^2 C^2 \ge 8$, so $p_{\max} \in (0, 1)$, and
+\[
+  \gamma \;=\; \frac{1}{q} - \sqrt{\frac{2 C}{\delta + 1}} \;>\; \frac{1}{q} - \sqrt{\frac{2 C}{2 q^2 C}} \;=\; 0,
+\]
+yielding a non-trivial $0 \pmod q$ induced subgraph $F$.
+
+To deduce~(b), assume $\delta \ge 4 q^2 C$ and choose $p_{\max} := \frac{1}{\sqrt{2}\, q C} \in (0, 1)$. Then $\frac{C p_{\max}}{2} = \frac{1}{2\sqrt{2}\, q}$ and $\frac{1}{(\delta + 1) p_{\max}} \le \frac{\sqrt{2}\, q C}{4 q^2 C} = \frac{1}{2\sqrt{2}\, q}$, whence $\gamma \ge \frac{1 - 1/\sqrt{2}}{q}$. Since $|L| \le |R|$ gives $|R| \ge \frac{1}{2}|V(H)|$, substituting into~\eqref{eq:F-size-param} yields
+\[
+  |V(F)| \;\ge\; \frac{1 - 1/\sqrt{2}}{2q}\,|V(H)| + q. \qedhere
+\]
+\end{proof}
+
+\subsection{Sharpened small-\texorpdfstring{$q$}{q} bounds and binary Davenport tightness}\label{subsec:smallq}
+
+For moderate moduli $q \le 16$, optimizing a \emph{fixed} probability $p \in (0, (q C_q)^{-1})$ beats the closed-form uniform-$p$ bound $2 q^2 C_q$ by roughly a factor of $2$. Specifically, for fixed $p \in (0, 1)$, let
+\begin{align*}
+  f_q(m, p) &\;:=\; \Prob\bigl(\Bin(m, p) \equiv 0 \pmod q,\; \Bin(m, p) \ge q\bigr) \\
+            &\;=\; \frac{1}{q} - (1 - p)^m + \frac{1}{q}\sum_{t = 1}^{q - 1} \bigl(1 - p + p e^{2\pi i t/q}\bigr)^m.
+\end{align*}
+By the triangle inequality, $f_q(m, p) \ge f_q^{\mathrm{lb}}(m, p)$, where
+\[
+  f_q^{\mathrm{lb}}(m, p) \;:=\; \frac{1}{q} - (1 - p)^m - \frac{1}{q}\sum_{t=1}^{q-1} r_t(p)^m,
+  \qquad
+  r_t(p) \;:=\; \sqrt{1 - 4p(1-p)\sin^2\!\left(\frac{\pi t}{q}\right)} \;<\; 1.
+\]
+Because $f_q^{\mathrm{lb}}(m, p)$ is strictly increasing in $m$, certifying $\inf_{m \ge D} f_q(m, p) > C_q p$ reduces to exhibiting an explicit short decimal witness $p$, computing a finite cutoff $M_{\mathrm{tail}}$ with $f_q^{\mathrm{lb}}(M_{\mathrm{tail}}, p) > C_q p$, and verifying $f_q(m, p) > C_q p$ for every integer $m \in [D, M_{\mathrm{tail}}]$. Evaluating this certification in outward-rounded interval arithmetic (\texttt{mpmath.iv} at $50$-digit precision in \texttt{scripts/certify\_afk.py}, cross-checked against direct binomial sums to $< 2.1 \times 10^{-49}$) yields Theorem~\ref{thm:bipartite}(c), Table~\ref{tab:master}, and the complete witness list in Table~\ref{tab:fixedp} (moreover, $D - 1$ is verified uncertifiable by fixed-$p$ optimization for every $q$ in Table~\ref{tab:master}). For example, at $q = 4$ ($C_4 = 3$), $p = 0.065934$ already satisfies $f_4^{\mathrm{lb}}(50, p) - 3p > 2.59 \times 10^{-4} > 0$ at minimal cutoff $M_{\mathrm{tail}} = 50$, and checking $m \in [50, 59]$ with $M_{\mathrm{tail}} = 59$ certifies $\inf_{m \ge 50} f_4(m, p) - 3p > 0.00203 > 0$, proving $\Dbip(4) \le 50$.
+
+One might wonder whether the Davenport constant $D(\Z_q^a)$ in Lemma~\ref{lem:davenport-peeling} can be improved in slope because the incidence vectors $w(u)$ lie in $\{0, 1\}^a$ and even satisfy $\sum_{v \in A} w(u)_v \equiv 0 \pmod q$. The next observation shows that no slope improvement is possible.
+
+\begin{proposition}[Binary Davenport tightness]\label{prop:binary-dav}
+Let $D_{01}(\Z_q^a)$ (resp.\ $D_{01, \equiv 0}(\Z_q^a)$) denote the smallest $t$ such that every sequence of length $t$ in $\{0, 1\}^a$ (resp.\ in $\{v \in \{0, 1\}^a : q \mid \|v\|_1,\; \|v\|_1 \ge q\}$) has a non-empty zero-sum subsequence modulo $q$. Then for every $q \ge 2$ and $a \ge 1$,
+\[
+  D_{01}(\Z_q^a) \;\ge\; a(q - 1) + 1,
+  \qquad\text{and for } a \ge q,\quad
+  (a - q + 1)(q - 1) + 1 \;\le\; D_{01, \equiv 0}(\Z_q^a) \;\le\; D(\Z_q^{a-1}).
+\]
+\end{proposition}
+
+\begin{proof}
+Taking $q - 1$ copies of each standard basis vector $e_1, \dots, e_a \in \{0, 1\}^a$ gives a zero-sum-free sequence of length $a(q - 1)$ modulo $q$, proving the first bound. For the second, every vector in $\{v \in \{0, 1\}^a : q \mid \|v\|_1\}$ lies in the codimension-$1$ subgroup $\ker(\sigma) = \{x \in \Z_q^a : \sum_i x_i \equiv 0 \pmod q\} \cong \Z_q^{a-1}$, giving the upper bound $D(\Z_q^{a-1})$. Conversely, fixing $S_0 = \{a - q + 2, \dots, a\}$ of size $q - 1$ and taking $q - 1$ copies of $e_i + \mathbf{1}_{S_0}$ for each $i \in \{1, \dots, a - q + 1\}$ yields a zero-sum-free sequence of weight-$q$ binary vectors of length $(a - q + 1)(q - 1)$ (as the first $a - q + 1$ coordinates are disjoint).
+\end{proof}
+
+Thus restricting to weight-$0 \pmod q$ binary vectors leaves the linear slope in $a$ at least $q - 1$ (matching $C_q = q - 1$ for every prime power $q$ and saving at most the additive constant $(q - 1)^2$ relative to $D(\Z_q^a) = a(q - 1) + 1$, or $(q - 2)(q - 1)$ relative to $D(\Z_q^{a - 1})$); indeed, explicit zero-sum-free binary witnesses (exhaustively checked over all $2^L - 1$ non-empty subsets in \texttt{scripts/certify\_afk.py}) match the upper bound $D(\Z_q^{a - 1})$, confirming exact equality $D_{01, \equiv 0}(\Z_q^a) = (a - 1)(q - 1) + 1$ at $(q, a) \in \{(3, 4), (3, 5), (4, 5)\}$.
+
+%==============================================================================
+\section{General Graphs: Proof of Theorem~\ref{thm:general}}\label{sec:general}
+%==============================================================================
+
+To pass from bipartite graphs to arbitrary graphs of large average degree or chromatic number, we invoke the induced bipartite extraction theorem of Kwan, Letzter, Sudakov, and Tran~\cite{KLST2020}, which resolved a conjecture of Esperet, Kang, and Thomass\'e~\cite{EKT2019}.
+
+\begin{klstthm}
+For every graph $H$, there exists a constant $c_H > 0$ such that every $H$-free graph with minimum degree at least $d \ge e^e$ contains an induced bipartite subgraph of minimum degree at least $c_H \frac{\ln d}{\ln \ln d}$.
+\end{klstthm}
+
+\noindent(Here $c_H > 0$ is normalized for natural logarithms; any finite threshold $d \ge d_0(H)$ in~\cite{KLST2020} is absorbed for all $d \in [e^e, d_0(H))$ by replacing $c_H$ with $\min\bigl(c_H,\, \frac{\ln\ln d_0(H)}{\ln d_0(H)}\bigr)$ and taking a single edge $K_2$, which has minimum degree $1$.)
+
+\begin{proof}[Proof of Theorem~\ref{thm:general}]
+Let $q \ge 2$, let $c_{K_{q+1}} > 0$ be the constant above for $H = K_{q+1}$, and set
+\[
+  y_q \;:=\; \max\!\left(e,\; \frac{2 \Dbip(q)}{c_{K_{q+1}}}\right), \qquad M_0 \;:=\; \bigl\lceil 2 \exp\!\bigl(y_q \ln y_q\bigr) \bigr\rceil \;\in\; \Z_{\ge 1}.
+\]
+Suppose $G$ is a non-empty finite simple graph with average degree $d(G) \ge M_0$, and assume for contradiction that $G$ contains no non-trivial $0 \pmod q$ induced subgraph.
+
+\emph{Step 1 (Clique exclusion and minimum-degree peeling).}
+Because $K_{q+1}$ is $q$-regular and every clique subgraph is automatically induced, $G$ must be $K_{q+1}$-free. Repeatedly delete any vertex of degree at most $M_0 / 2$. Since $d(G) \ge M_0 \ge 1$ forces $n := |V(G)| \ge 2$, deleting all $n$ vertices sequentially would remove at most $\frac{M_0}{2}(n - 1) < \frac{M_0}{2} n \le e(G)$ edges (as the last remaining vertex has degree $0$). Hence this greedy peeling terminates at a non-empty induced subgraph $G_0 \subseteq G$ that is $K_{q+1}$-free and satisfies
+\[
+  d_0 \;:=\; \delta(G_0) \;>\; \frac{M_0}{2} \;\ge\; \exp\!\bigl(y_q \ln y_q\bigr) \;\ge\; e^e.
+\]
+
+\emph{Step 2 (Induced bipartite extraction and contradiction).}
+Applying Theorem~1.2 of~\cite{KLST2020} with $H = K_{q+1}$ to $G_0$ produces an induced bipartite subgraph $B \subseteq G_0 \subseteq G$ with
+\[
+  \delta(B) \;\ge\; c_{K_{q+1}} \frac{\ln d_0}{\ln \ln d_0}.
+\]
+Because $x \mapsto x / \ln x$ is strictly increasing on $[e, \infty)$ and $\ln d_0 \ge y_q \ln y_q \ge e$, we obtain
+\[
+  \frac{\ln d_0}{\ln \ln d_0} \;\ge\; \frac{y_q \ln y_q}{\ln y_q + \ln \ln y_q} \;\ge\; \frac{y_q \ln y_q}{2 \ln y_q} \;=\; \frac{y_q}{2} \;\ge\; \frac{\Dbip(q)}{c_{K_{q+1}}},
+\]
+using $\ln \ln y_q \le \ln y_q$ for all $y_q \ge e$. Thus $\delta(B) \ge \Dbip(q)$. By Theorem~\ref{thm:bipartite}(a) and Definition~\ref{def:thresholds}(i), $B$ contains a non-trivial $0 \pmod q$ induced subgraph $F$. Since $B$ is an induced subgraph of $G$, $F$ is also an induced subgraph of $G$, a contradiction. Therefore $M(q) \le M_0 < \infty$.
+
+\emph{Step 3 (Chromatic number bound directly from $M(q)$).}
+Finally, let $G$ be any non-empty finite simple graph with $\chi(G) \ge M(q) + 1$. Since deleting a vertex decreases the chromatic number by at most $1$, $G$ contains an induced subgraph of chromatic number $M(q) + 1$; taking an inclusion-minimal such induced subgraph $G_0 \subseteq G$ yields an $(M(q) + 1)$-critical graph (note $|V(G_0)| \ge M(q) + 1 \ge 3$). Every vertex $v \in V(G_0)$ satisfies $d_{G_0}(v) \ge M(q)$---otherwise a proper $M(q)$-coloring of $G_0 - v$ would extend to $v$---so $d(G_0) \ge \delta(G_0) \ge M(q)$. By Definition~\ref{def:thresholds}(ii), $G_0$, and hence $G$, contains a non-trivial $0 \pmod q$ induced subgraph.
+\end{proof}
+
+\begin{remark}[Ramsey $K_{t,t}$-freeness and sharpening via Kuang--Lin--Wang~\cite{KLW2026}]\label{rem:klw}
+A graph $G$ with no non-trivial $0 \pmod q$ induced subgraph is not only $K_{q+1}$-free, but also contains no \emph{induced} $K_{q, q}$ (since $K_{q, q}$ is $q$-regular). Setting $t := R(q + 1, q)$, it follows that $G$ contains no (not necessarily induced) $K_{t, t}$ subgraph: indeed, if $X, Y \subseteq V(G)$ are disjoint $t$-sets with all edges between $X$ and $Y$ present, then $K_{q+1}$-freeness forces independent sets $I_X \subseteq X$ and $I_Y \subseteq Y$ of size $q$ by Ramsey's theorem, whence $G[I_X \cup I_Y] \cong K_{q, q}$ is an induced witness. In a November 2026 preprint, Kuang, Lin, and Wang~\cite{KLW2026} proved that for every fixed $t \ge 2$ and sufficiently large $d$, every $K_{t, t}$-free graph of minimum degree at least $d$ contains an induced bipartite subgraph of average degree at least $\log d - 16 t \log\log d$ (hence minimum degree at least $(\frac{1}{2} - o(1))\log d$). Applying~\cite{KLW2026} with $t = R(q + 1, q)$ in Step~2 of the proof above removes the $\ln\ln d_0$ denominator from~\cite{KLST2020}, tightening the dependence on $\Dbip(q)$ from $\exp\bigl(O_q(\Dbip(q)\ln \Dbip(q))\bigr)$ to singly exponential $\exp\bigl(O(\Dbip(q))\bigr)$ (at the expense of a Ramsey-scale additive threshold in $t = R(q + 1, q)$). We keep Theorem~\ref{thm:general} unconditionally anchored on the published theorem~\cite{KLST2020}; notably, even an optimal $\Omega(\log d)$ induced bipartite extraction bound leaves $M(q)$ singly exponential in $\Dbip(q)$.
+\end{remark}
+
+%==============================================================================
+\section{Superlinear Lower Bound: Proof of Theorem~\ref{thm:lower}}\label{sec:lower}
+%==============================================================================
+
+We work in both the standard configuration model $\CM(n, d)$ for random $d$-regular graphs on $n$ vertices (with $dn$ even) and the bipartite configuration model $\BCM(n, n, d)$ for random $d$-regular bipartite graphs on vertex classes $(L, R)$ of size $n$ each (total $2n$ vertices). Recall that for any fixed $d \ge 3$ as $n \to \infty$, the probabilities that these random multigraphs are simple satisfy the classical asymptotics~\cite{BC1978,Bollobas1980} for $\CM(n, d)$ and~\cite{Bender1974,McKay1984,Wormald1999} for $\BCM(n, n, d)$:
+\begin{equation}\label{eq:simple-prob}
+\begin{aligned}
+  \Prob\bigl(\CM(n, d) \text{ is simple}\bigr) &\;=\; \exp\!\left(-\frac{d^2 - 1}{4} + o(1)\right), \\
+  \Prob\bigl(\BCM(n, n, d) \text{ is simple}\bigr) &\;=\; \exp\!\left(-\frac{(d - 1)^2}{2} + o(1)\right).
+\end{aligned}
+\end{equation}
+Because both probabilities are $\Omega_d(1)$, to prove that a uniformly random simple $d$-regular graph $G_{n,d}$ (resp.\ bipartite $B_{n,n,d}$) asymptotically almost surely has no non-trivial $0 \pmod q$ induced subgraph, it suffices by Markov's inequality to show that the expected number of valid vertex subsets in simple realizations of $\CM(n, d)$ (resp.\ $\BCM(n, n, d)$) tends to $0$ as $n \to \infty$.
+
+Let $N^{\mathrm{simp}}$ denote the number of non-empty vertex subsets $S$ in a realization of $\CM(n, d)$ (resp.\ $S = (A, B)$ in $\BCM(n, n, d)$) such that the realization is simple and every $v \in S$ has internal degree $d_S(v) \in q\Z_{>0} \cap [q, d]$. Since the realization is simple, any contributing subset $S$ satisfies $|S| \ge q + 1$ in $\CM(n, d)$, and $|A|, |B| \ge q$ in $\BCM(n, n, d)$. We split the first moment into a small-subset regime and a linear-subset regime.
+
+\subsection{Regime 1: Small subsets}\label{subsec:regime1}
+
+\begin{lemma}[Extinction of small subsets]\label{lem:regime1}
+Fix integers $q \ge 3$ and $d \ge q + 1$, and set the fixed cap
+\[
+  \varepsilon_{\mathrm{cap}} \;:=\; \min\!\left(\frac{q}{2ed},\; \frac{1}{4}\right),
+  \qquad
+  B_{\mathrm{gen}} \;:=\; e \left(\frac{ed}{q}\right)^{q/2} (1 - \varepsilon_{\mathrm{cap}})^{-q},
+  \qquad
+  B_{\mathrm{bip}} \;:=\; 2e \left(\frac{ed}{2q}\right)^{q/2} (1 - \varepsilon_{\mathrm{cap}})^{-d/2}.
+\]
+Let $\varepsilon_{\mathrm{gen}}, \varepsilon_{\mathrm{bip}} \in (0, \varepsilon_{\mathrm{cap}}]$ satisfy
+\begin{equation}\label{eq:eps-cutoffs}
+  B_{\mathrm{gen}}\, \varepsilon_{\mathrm{gen}}^{q/2 - 1} \;\le\; \frac{1}{2}
+  \qquad\text{and}\qquad
+  B_{\mathrm{bip}}\, (2\varepsilon_{\mathrm{bip}})^{q/2 - 1} \;\le\; \frac{1}{2},
+\end{equation}
+i.e.\ $\varepsilon_{\mathrm{gen}} \le \min\bigl(\varepsilon_{\mathrm{cap}},\, (2 B_{\mathrm{gen}})^{-1/(q/2 - 1)}\bigr)$ and $\varepsilon_{\mathrm{bip}} \le \min\bigl(\varepsilon_{\mathrm{cap}},\, \frac{1}{2}(2 B_{\mathrm{bip}})^{-1/(q/2 - 1)}\bigr)$. Then as $n \to \infty$:
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em]
+  \item In $\CM(n, d)$ (with $dn$ even), the expected number of simple valid subsets $S$ with $q + 1 \le |S| \le \varepsilon_{\mathrm{gen}} n$ is $O_{d, q}\!\bigl(n^{-(q+1)(q-2)/4}\bigr) = o(1)$.
+  \item In $\BCM(n, n, d)$, every valid pair $(A, B)$ satisfies $\frac{q}{d}|A| \le |B| \le \frac{d}{q}|A|$, and the expected number of simple valid pairs $(A, B)$ with $2q \le |A| + |B| \le 2\varepsilon_{\mathrm{bip}} n$ is $O_{d, q}\!\bigl(n^{-q(q-2)/2}\bigr) = o(1)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Any valid subset $S$ of size $k \ge q + 1$ has at least $e_0 := \lceil qk / 2 \rceil$ internal edges, hence at least $2 e_0$ internal half-edges paired among themselves. Note that $qk \le 2 e_0 \le qk + 1 \le dk$ (as $d \ge q + 1$ and $k \ge q + 1 \ge 4$), $e_0 \le qk$, and for $k \le \varepsilon_{\mathrm{gen}} n$, $\frac{2e_0}{dn} \le \frac{k}{n} \le \varepsilon_{\mathrm{gen}} \le \varepsilon_{\mathrm{cap}} < \frac{1}{4}$. In $\CM(n, d)$, choosing $S$, $2e_0$ stubs inside $S$, and a pairing of those $2e_0$ stubs, and multiplying by the exact matching probability $\frac{(dn - 2e_0 - 1)!!}{(dn - 1)!!} = \prod_{j=0}^{e_0 - 1}(dn - 1 - 2j)^{-1} \le (dn - 2e_0)^{-e_0}$, yields
+\[
+  \E\bigl[N_k^{\mathrm{simp}}\bigr]
+  \;\le\; \binom{n}{k} \binom{dk}{2e_0} (2e_0 - 1)!!\, (dn - 2e_0)^{-e_0}
+  \;=\; \binom{n}{k} \frac{(dk)!}{(dk - 2e_0)!\, 2^{e_0} e_0!}\, (dn - 2e_0)^{-e_0}.
+\]
+Applying $\binom{n}{k} \le (en/k)^k$, $\frac{(dk)!}{(dk - 2e_0)!} \le (dk)^{2e_0}$, and $e_0! \ge (e_0 / e)^{e_0}$ gives
+\[
+  \E\bigl[N_k^{\mathrm{simp}}\bigr]
+  \;\le\; \left(\frac{en}{k}\right)^k \left(\frac{e d k^2}{2 e_0 n}\right)^{e_0} \left(1 - \frac{2e_0}{dn}\right)^{-e_0}.
+\]
+For every $q + 1 \le k \le \varepsilon_{\mathrm{gen}} n$, we have $2e_0 \ge qk$, $\frac{ed k^2}{2e_0 n} \le \frac{ed}{q}\frac{k}{n} \le \frac{ed}{q}\varepsilon_{\mathrm{cap}} \le \frac{1}{2} < 1$, and $\bigl(1 - \frac{2e_0}{dn}\bigr)^{-e_0} \le (1 - \varepsilon_{\mathrm{cap}})^{-qk}$, so replacing the exponent $e_0$ in the base $\le \frac{1}{2}$ by $qk/2$ yields
+\[
+  \E\bigl[N_k^{\mathrm{simp}}\bigr] \;\le\; \left[B_{\mathrm{gen}} \left(\frac{k}{n}\right)^{q/2 - 1}\right]^k.
+\]
+Splitting at $k_1 := \lfloor n^{1/2} \rfloor$: for $q + 1 \le k \le k_1$, $(k/n)^{q/2 - 1} \le n^{-(q-2)/4}$, so for $n$ large enough that $B_{\mathrm{gen}} n^{-(q-2)/4} \le \frac{1}{2}$, the partial sum is at most $2\bigl(B_{\mathrm{gen}} n^{-(q-2)/4}\bigr)^{q+1} = O_{d,q}\bigl(n^{-(q+1)(q-2)/4}\bigr)$. For $k_1 < k \le \varepsilon_{\mathrm{gen}} n$, condition~\eqref{eq:eps-cutoffs} bounds each bracket by $\frac{1}{2}$, contributing at most $\sum_{k > k_1} 2^{-k} \le 2^{1 - \sqrt{n}}$. Since $q \ge 3$, $(q+1)(q-2)/4 \ge 1$, proving~(i).
+
+(ii) In any valid bipartite pair $(A, B)$ with $|A| = a$ and $|B| = b$, every vertex has internal degree in $[q, d]$, so $qa \le e(A, B) \le db$ and $qb \le e(A, B) \le da$, forcing $\frac{q}{d} a \le b \le \frac{d}{q} a$. Put $k := a + b$ ($2q \le k \le 2\varepsilon_{\mathrm{bip}} n$) and $e_0 := \max(qa, qb)$; then $\frac{q}{2}k \le e_0 \le \min(da, db) \le \frac{d}{2}k$, so $\frac{e_0}{dn} \le \frac{k}{2n} \le \varepsilon_{\mathrm{bip}} \le \varepsilon_{\mathrm{cap}} < \frac{1}{4}$. In $\BCM(n, n, d)$, the probability that $e_0$ chosen stubs in $A$ match $e_0$ chosen stubs in $B$ is $\frac{(dn - e_0)!}{(dn)!} \le (dn - e_0)^{-e_0}$. Using $\binom{da}{e_0}\binom{db}{e_0}e_0! \le (da)^{e_0}(db)^{e_0}/(e_0/e)^{e_0}$, AM--GM ($ab \le k^2/4$), and $e_0 \ge \frac{q}{2}k$, we obtain
+\[
+  \binom{da}{e_0}\binom{db}{e_0}\frac{e_0!}{(dn - e_0)^{e_0}}
+  \;\le\; \left(\frac{ed ab}{e_0 n}\right)^{e_0} \left(1 - \frac{e_0}{dn}\right)^{-e_0}
+  \;\le\; \left(\frac{ed}{2q}\frac{k}{n}\right)^{qk/2} (1 - \varepsilon_{\mathrm{cap}})^{-dk/2},
+\]
+where replacing $e_0$ by $qk/2$ is justified because $\frac{ed}{2q}\frac{k}{n} \le \frac{ed}{q}\varepsilon_{\mathrm{cap}} \le \frac{1}{2} < 1$. Because this upper bound depends only on $k = a + b$, Vandermonde's identity gives $\sum_{a+b=k} \binom{n}{a}\binom{n}{b} \le \binom{2n}{k} \le (2en/k)^k$, whence
+\[
+  \sum_{\substack{a,b \ge q \\ a + b = k}} \E\bigl[N_{a,b}^{\mathrm{simp}}\bigr]
+  \;\le\; \left[2e \left(\frac{ed}{2q}\right)^{q/2} (1 - \varepsilon_{\mathrm{cap}})^{-d/2} \left(\frac{k}{n}\right)^{q/2 - 1}\right]^k
+  \;=\; \left[B_{\mathrm{bip}} \left(\frac{k}{n}\right)^{q/2 - 1}\right]^k.
+\]
+For $k \le 2\varepsilon_{\mathrm{bip}} n$, condition~\eqref{eq:eps-cutoffs} ensures $B_{\mathrm{bip}}(k/n)^{q/2 - 1} \le B_{\mathrm{bip}}(2\varepsilon_{\mathrm{bip}})^{q/2 - 1} \le \frac{1}{2}$. Splitting at $k_1 := \lfloor n^{1/2} \rfloor$ as in~(i) yields a total sum of $O_{d, q}\bigl(n^{-q(q-2)/2}\bigr) = o(1)$.
+\end{proof}
+
+Notice a critical consequence of Lemma~\ref{lem:regime1}(ii): in $\BCM(n, n, d)$, if $a + b > 2\varepsilon_{\mathrm{bip}} n$, then $\max(a, b) > \varepsilon_{\mathrm{bip}} n$ and automatically $\min(a, b) \ge \frac{q}{d}\varepsilon_{\mathrm{bip}} n$. Thus the linear-subset domain is strictly bounded away from both coordinate axes.
+
+\subsection{Regime 2: Linear subsets with all mixed degrees and asymptotic proof}\label{subsec:regime2}
+
+Define the generating polynomial for allowed positive $0 \pmod q$ degrees,
+\[
+  P_{d, q}(z) \;:=\; \sum_{\substack{m \ge 1 \\ mq \le d}} \binom{d}{mq} z^{mq},
+\]
+and recall $f_q(d, p) := (1 - p)^d P_{d, q}\!\bigl(\frac{p}{1-p}\bigr) = \Prob\bigl(\Bin(d, p) \in \{q, 2q, \dots\}\bigr)$. Let $H(x) := -x\ln x - (1 - x)\ln(1 - x)$ be binary entropy and $\KL(p \| \alpha) := p\ln\frac{p}{\alpha} + (1 - p)\ln\frac{1 - p}{1 - \alpha}$ be Kullback--Leibler divergence.
+
+\begin{lemma}[Exact conditioning and KL-domination bounds]\label{lem:linear-rate}
+Let $q \ge 3$ and $d \ge q + 1$ with $q \nmid d$, set $r_{\max} := \lfloor d / q \rfloor q \le d - 1$, and adopt the standard continuity convention $0 \ln 0 := 0$.
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em]
+  \item \emph{(General $d$-regular.)} For any $k = \alpha n \in [\varepsilon_{\mathrm{gen}} n, n]$ and any feasible internal edge count $e = \theta n$ (necessarily satisfying $p := \frac{2e}{dk} \in [q/d, r_{\max}/d]$, $C := d(1 - 2\alpha) + 2\theta \ge 0$, and hence $\alpha \le \frac{d}{2d - r_{\max}} \le \frac{d}{d + 1} < 1$), the expected number of valid subsets $S$ of size $k$ with $e$ internal edges in $\CM(n, d)$ satisfies
+  \begin{equation}\label{eq:psi-gen-gf}
+    \frac{1}{n}\ln \E[N_{k, e}] \;\le\; \Psi_{d, q}(\alpha, \theta) + O_d\!\left(\frac{\ln n}{n}\right),
+  \end{equation}
+  where, setting $\mu := 2\theta / \alpha = dp \in [q, r_{\max}]$,
+  \begin{align*}
+    \Psi_{d, q}(\alpha, \theta) \;:=\;& H(\alpha) + \alpha \inf_{z > 0}\bigl(\ln P_{d, q}(z) - \mu\ln z\bigr) \\
+    &+ \theta\ln(2\theta) + d(1 - \alpha)\ln\bigl(d(1 - \alpha)\bigr) - \frac{C}{2}\ln C - \frac{d}{2}\ln d.
+  \end{align*}
+  Furthermore, $\Psi_{d, q}(\alpha, \theta)$ obeys the elementary one-variable upper bound
+  \begin{equation}\label{eq:psi-gen-1var}
+    \Psi_{d, q}(\alpha, \theta) \;\le\; H(\alpha) + \alpha \ln f_q(d, p) - \frac{d\alpha}{2} \KL(p \| \alpha)
+    \;\le\; \alpha\left[\ln\!\left(\frac{e}{p}\right) + \ln f_q(d, p) + \frac{1}{q - 2}\right].
+  \end{equation}
+  \item \emph{(Bipartite $d$-regular.)} For any $a = \alpha n, b = \beta n \in [\frac{q}{d}\varepsilon_{\mathrm{bip}} n, n]$ and any feasible $e = \theta n$ (necessarily satisfying $p_1 := \frac{\theta}{d\alpha}, p_2 := \frac{\theta}{d\beta} \in [q/d, r_{\max}/d]$, $W := d(1 - \alpha - \beta) + \theta \ge 0$, and hence $\alpha, \beta \le \frac{d}{d + q/r_{\max}} < 1$), in $\BCM(n, n, d)$,
+  \begin{equation}\label{eq:psi-bip-gf}
+    \frac{1}{n}\ln \E[N_{a, b, e}] \;\le\; \Psi^{\mathrm{bip}}_{d, q}(\alpha, \beta, \theta) + O_d\!\left(\frac{\ln n}{n}\right),
+  \end{equation}
+  where
+  \begin{align*}
+    \Psi^{\mathrm{bip}}_{d, q}(\alpha, \beta, \theta) \;:=\;& H(\alpha) + H(\beta)
+      + \alpha \inf_{z_1 > 0}\!\left(\ln P_{d, q}(z_1) - \frac{\theta}{\alpha}\ln z_1\right)
+      + \beta \inf_{z_2 > 0}\!\left(\ln P_{d, q}(z_2) - \frac{\theta}{\beta}\ln z_2\right)\\
+    &+ \theta\ln\theta + d(1 - \alpha)\ln\bigl(d(1 - \alpha)\bigr)
+      + d(1 - \beta)\ln\bigl(d(1 - \beta)\bigr) \\
+    &- W\ln W - d\ln d.
+  \end{align*}
+  Furthermore, $\Psi^{\mathrm{bip}}_{d, q}(\alpha, \beta, \theta)$ separates completely into the same one-variable bracket:
+  \begin{equation}\label{eq:psi-bip-1var}
+    \Psi^{\mathrm{bip}}_{d, q}(\alpha, \beta, \theta) \;\le\;
+      \alpha\left[\ln\!\left(\frac{e}{p_1}\right) + \ln f_q(d, p_1) + \frac{1}{q - 2}\right]
+      + \beta\left[\ln\!\left(\frac{e}{p_2}\right) + \ln f_q(d, p_2) + \frac{1}{q - 2}\right].
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Fix $S$ of size $k$ and internal edge count $e$. The number of assignments of internal degrees $r_v \in q\Z_{>0} \cap [q, d]$ summing to $2e$ together with choices of $r_v$ stubs at each $v \in S$ is exactly $[z^{2e}] P_{d, q}(z)^k \le \inf_{z > 0} z^{-2e} P_{d, q}(z)^k$ (since $P_{d,q}$ has nonnegative coefficients). Given these $2e$ internal stubs and $dk - 2e$ boundary stubs in $S$, the probability of completing a valid matching in $\CM(n, d)$ is $\frac{(2e - 1)!!\, (d(n - k))!\, (Cn - 1)!!}{(Cn)!\, (dn - 1)!!}$. Multiplying by $\binom{n}{k}$ and applying Robbins' Stirling bounds~\cite{Robbins1955} uniformly over all feasible $(k, e)$ (including $C = 0$, where $0! = 1$ matches $0 \ln 0 = 0$; the $n$ and $n\ln n$ terms cancel identically since $\theta + d(1-\alpha) - C/2 - d/2 = 0$) yields~\eqref{eq:psi-gen-gf}.
+
+To prove~\eqref{eq:psi-gen-1var}, note that since $p \in [q/d, r_{\max}/d] \subseteq (0, 1 - 1/d]$, $z = \frac{p}{1 - p} \in (0, \infty)$ is well-defined and finite. Testing $z = \frac{p}{1 - p}$ in the infimum gives $\ln P_{d, q}(\frac{p}{1-p}) - dp\ln\frac{p}{1-p} = \ln f_q(d, p) + d H(p)$, so $\Psi_{d, q}(\alpha, \theta) \le H(\alpha) + \alpha \ln f_q(d, p) - I_{\CM}(\alpha, p)$, where
+\begin{align*}
+  \frac{1}{d} I_{\CM}(\alpha, p) \;:=\;& \alpha p \ln p + \alpha(1 - p)\ln(1 - p) - \frac{\alpha p}{2}\ln(\alpha p) \\
+  &- (1 - \alpha)\ln(1 - \alpha) + \frac{1 - 2\alpha + \alpha p}{2}\ln(1 - 2\alpha + \alpha p).
+\end{align*}
+(Equivalently, $\exp(-n I_{\CM}(\alpha, p))$ is the Stirling rate of the exact marginal probability $E_{\mathrm{tot}}(k, e)$ that $S$ has $e$ internal edges, and conditioning on $e(S) = e$ makes the internal degrees i.i.d.\ $\Bin(d, p)$ conditioned on their modal sum $2e$.) Consider $g(p) := -\frac{1}{d} I_{\CM}(\alpha, p) + \frac{\alpha}{2}\KL(p \| \alpha)$. Direct differentiation gives $g(\alpha) = 0$, $g'(\alpha) = 0$, and
+\[
+  g''(p) \;=\; -\frac{\alpha}{2}\left(\frac{1}{1 - p} + \frac{\alpha}{1 - 2\alpha + \alpha p}\right) \;<\; 0
+\]
+strictly on the entire open feasible interval $p \in (\max(0, 2 - 1/\alpha), 1)$. Because $\alpha < 1$, the tangency point $p = \alpha$ satisfies $1 - 2\alpha + \alpha^2 = (1 - \alpha)^2 > 0$ and lies strictly inside $(\max(0, 2 - 1/\alpha), 1)$; by continuity at $p = 2 - 1/\alpha$ (via $0 \ln 0 = 0$), $I_{\CM}(\alpha, p) \ge \frac{d\alpha}{2} \KL(p \| \alpha)$ holds on the entire closed feasible interval, giving the first inequality of~\eqref{eq:psi-gen-1var}. For the second, use $H(\alpha) \le \alpha\ln(e/\alpha) = \alpha\ln(e/p) + \alpha\ln(p/\alpha)$. If $\alpha \ge p$, then $\ln(p/\alpha) \le 0$ and $\KL(p\|\alpha) \ge 0$. If $\alpha < p$, set $t := p/\alpha > 1$; using $(1-p)\ln\frac{1-p}{1-\alpha} \ge (1-p)\bigl(1 - \frac{1-\alpha}{1-p}\bigr) = \alpha - p$ gives $\KL(p\|\alpha) \ge p(\ln t - 1 + 1/t)$. Since $dp \ge q$,
+\begin{equation}\label{eq:hq-bound}
+  \ln t - \frac{dp}{2}\left(\ln t - 1 + \frac{1}{t}\right)
+  \;\le\; \ln t - \frac{q}{2}\left(\ln t - 1 + \frac{1}{t}\right)
+  \;\le\; 1 - \frac{q - 2}{2}\ln\!\left(1 + \frac{2}{q - 2}\right)
+  \;\le\; \frac{1}{q - 2},
+\end{equation}
+where the maximum occurs at $t^* = \frac{q}{q - 2}$ and the last step uses $\ln(1 + x) \ge x - x^2/2$. This proves~\eqref{eq:psi-gen-1var}.
+
+(ii) In $\BCM(n, n, d)$, fixing $(A, B)$ of sizes $(a, b)$ and $e$ edges between them, the matching probability is $\frac{e!\, (d(n-a))!\, (d(n-b))!}{(Wn)!\, (dn)!}$, which gives~\eqref{eq:psi-bip-gf} by Robbins' Stirling bounds~\cite{Robbins1955} (with $0 \ln 0 = 0$ at $W = 0$). Observe moreover that the marginal probability that $e(A, B) = e$ is \emph{exact hypergeometric}:
+\[
+  E^{\mathrm{bip}}_{\mathrm{tot}}(a, b, e) \;=\; \frac{\binom{da}{e}\binom{d(n - a)}{db - e}}{\binom{dn}{db}} \;=\; \Prob\bigl(\Hypergeom(dn, da, db) = e\bigr).
+\]
+Since $p_1, p_2 \in [q/d, r_{\max}/d] \subseteq (0, 1 - 1/d]$ and $\alpha, \beta < 1$, both $z_1 = \frac{p_1}{1 - p_1}$ and $z_2 = \frac{p_2}{1 - p_2}$ are finite and positive, and $W = 0$ corresponds continuously to $\frac{\beta - \alpha p_1}{1 - \alpha} = 1$ under $0 \ln 0 = 0$. Testing $z_1$ and $z_2$ in~\eqref{eq:psi-bip-gf} simplifies the remaining matching terms to the exact hypergeometric KL rate:
+\begin{align*}
+  -I^{\mathrm{bip}}_{\CM}(\alpha, \beta, \theta)
+  &\;=\; -d\left[\alpha \KL(p_1 \| \beta) + (1 - \alpha)\KL\!\left(\frac{\beta - \alpha p_1}{1 - \alpha} \,\Big\|\, \beta\right)\right]\\
+  &\;=\; -d\left[\beta \KL(p_2 \| \alpha) + (1 - \beta)\KL\!\left(\frac{\alpha - \beta p_2}{1 - \beta} \,\Big\|\, \alpha\right)\right] \\
+  &\;\le\; -\frac{d}{2}\bigl(\alpha \KL(p_1 \| \beta) + \beta \KL(p_2 \| \alpha)\bigr).
+\end{align*}
+Write $s := \frac{\theta}{d\alpha\beta} > 0$, so $p_1 = \beta s$ and $p_2 = \alpha s$. Expanding $H(\alpha) + H(\beta) \le \alpha\ln(e/p_1) + \beta\ln(e/p_2) + \alpha\ln(p_1/\alpha) + \beta\ln(p_2/\beta)$, we have the identity
+\[
+  \alpha\ln\frac{p_1}{\alpha} + \beta\ln\frac{p_2}{\beta}
+  \;=\; (\alpha + \beta)\ln s - (\alpha - \beta)\ln\frac{\alpha}{\beta}
+  \;\le\; (\alpha + \beta)\ln s,
+\]
+since $(x - y)\ln(x/y) \ge 0$ for all $x, y > 0$. Meanwhile, using $\KL(u \| v) \ge u\ln(u/v) + v - u$ twice and $\alpha p_1 = \beta p_2 = \alpha\beta s$,
+\[
+  \frac{d}{2}\bigl(\alpha \KL(p_1 \| \beta) + \beta \KL(p_2 \| \alpha)\bigr) \;\ge\; d\alpha\beta (s\ln s - s + 1).
+\]
+If $s \le 1$, then $(\alpha+\beta)\ln s - d\alpha\beta(s\ln s - s + 1) \le 0$. If $s > 1$, then $d\alpha\beta s = \theta \ge \max(q\alpha, q\beta) \ge \frac{q}{2}(\alpha + \beta)$, so $d\alpha\beta \ge \frac{q(\alpha + \beta)}{2s}$, and applying~\eqref{eq:hq-bound} yields
+\[
+  (\alpha + \beta)\ln s - d\alpha\beta(s\ln s - s + 1)
+  \;\le\; (\alpha + \beta)\left[\ln s - \frac{q}{2}\left(\ln s - 1 + \frac{1}{s}\right)\right]
+  \;\le\; \frac{\alpha + \beta}{q - 2},
+\]
+which completes the proof of~\eqref{eq:psi-bip-1var}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lower}]
+Fix any $\eta \in (0, 1)$, let $q$ be sufficiently large, and let $d \in \bigl[3q,\, d_{\max}\bigr]$ be any integer with $d \equiv \lfloor q/2 \rfloor \pmod q$, where $d_{\max} := (1 - \eta)\frac{\sqrt{2\pi}}{e} q^{3/2}$. Note that $d_{\max} < q^{3/2}$ since $\sqrt{2\pi}/e \approx 0.9221 < 1$, $d \ge 3q \ge q + 1$, $q \nmid d$, and $r_{\max} = \lfloor d/q \rfloor q = d - \lfloor q/2 \rfloor$, so every positive multiple $r = mq \le d$ satisfies $q \le r \le r_{\max}$.
+
+We show that the one-variable bracket $B_{d, q}(p) := \ln(e/p) + \ln f_q(d, p) + \frac{1}{q - 2}$ is uniformly bounded above by $-\eta/2 < 0$ for all $p \in [q/d, r_{\max}/d]$. For any $p \in [q/d, r_{\max}/d]$, let $r^* = m^* q$ be a positive multiple of $q$ in $[q, r_{\max}]$ closest to the mean $dp$. Every other multiple $mq \neq r^*$ has $|mq - dp| \ge q/2$. Since $\Var(\Bin(d, p)) = dp(1 - p) \le d/4 < q^{3/2}/4$, Bernstein's inequality yields
+\[
+  \Prob\bigl(|\Bin(d, p) - dp| \ge q/2\bigr)
+  \;\le\; 2\exp\!\left(-\frac{q^2 / 4}{2(d/4) + q/3}\right)
+  \;\le\; 2\exp\!\left(-\frac{q^2}{2d + 2q}\right)
+  \;\le\; 2 e^{-\Omega(\sqrt{q})}.
+\]
+For the single nearest multiple $r^*$, Robbins' exact Stirling inequality~\cite{Robbins1955} gives for every $1 \le r^* \le d - 1$,
+\[
+  \Prob\bigl(\Bin(d, p) = r^*\bigr) \;\le\; \binom{d}{r^*}\left(\frac{r^*}{d}\right)^{r^*}\left(1 - \frac{r^*}{d}\right)^{d - r^*} \;<\; \frac{1}{\sqrt{2\pi r^*(1 - r^*/d)}}.
+\]
+We consider two ranges for $p$:
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Case 1: $p \in [q/d, 1/2]$.} Since $q \le dp \le d/2$ and $d \ge 3q$, the nearest multiple $r^*$ of $q$ satisfies $q \le r^* \le \frac{d + q}{2} \le d - q$, so concavity of $x(1 - x/d)$ gives $r^*(1 - r^*/d) \ge q(1 - q/d)$. Since $\frac{e}{p} \le \frac{ed}{q}$ and $x \mapsto \frac{x}{\sqrt{1 - q/x}}$ is increasing for $x > \frac{3}{2} q$, substituting $d \le d_{\max}$ gives
+  \[
+    \frac{e}{p}\, f_q(d, p) \;\le\; \frac{ed}{\sqrt{2\pi}\, q^{3/2}\sqrt{1 - q/d}} + \frac{2ed}{q}\, e^{-\Omega(\sqrt{q})}
+    \;\le\; \frac{1 - \eta}{\sqrt{1 - q/d_{\max}}} + 2e\sqrt{q}\, e^{-\Omega(\sqrt{q})}
+    \;=\; (1 - \eta)\bigl(1 + O_\eta(q^{-1/2})\bigr),
+  \]
+  and therefore
+  \[
+    B_{d, q}(p) \;=\; \ln\!\left(\frac{e}{p}\, f_q(d, p)\right) + \frac{1}{q - 2} \;\le\; \ln(1 - \eta) + O_\eta(q^{-1/2}) \;<\; -\frac{\eta}{2}
+  \]
+  for all sufficiently large $q$.
+  \item \emph{Case 2: $p \in (1/2, r_{\max}/d]$.} Here $\ln(e/p) \le \ln(2e)$, while $q \le r^* \le d - \lfloor q/2 \rfloor$ and $d \ge 3q$ imply $r^*(1 - r^*/d) \ge \min\bigl(q(1 - \frac{1}{3}),\, \lfloor q/2 \rfloor (1 - \frac{1}{6})\bigr) = \Omega(q)$, so $f_q(d, p) = O(q^{-1/2})$ and $B_{d, q}(p) \le \ln(2e) - \frac{1}{2}\ln q + O(1) < -\frac{\eta}{2}$ for all large $q$.
+\end{itemize}
+Therefore, by Lemma~\ref{lem:linear-rate}, in $\CM(n, d)$ every $(k, e)$ with $k \ge \varepsilon_{\mathrm{gen}} n$ satisfies $\Psi_{d, q}(\alpha, \theta) \le -\frac{\varepsilon_{\mathrm{gen}} \eta}{2} < 0$, and in $\BCM(n, n, d)$ every $(a, b, e)$ with $a + b \ge 2\varepsilon_{\mathrm{bip}} n$ satisfies $\Psi^{\mathrm{bip}}_{d, q}(\alpha, \beta, \theta) \le -\frac{\eta}{2}(\alpha + \beta) \le -\varepsilon_{\mathrm{bip}}\eta < 0$. Since there are at most $O(n^2)$ pairs $(k, e)$ (and $O(n^3)$ triples $(a, b, e)$), summing over Regime~2 gives $O(n^3)\exp(-\Omega(n)) = o(1)$. Combining with Lemma~\ref{lem:regime1} and~\eqref{eq:simple-prob} shows $\Prob(N^{\mathrm{simp}} \ge 1 \mid \text{simple}) = o(1)$ in both models. By integrality of $M(q)$ and $\Dbip(q)$, taking the largest such $d$ gives $M(q) \ge \Dbip(q) \ge d + 1 = (1 - \eta - o(1))\frac{\sqrt{2\pi}}{e} q^{3/2}$.
+\end{proof}
+
+\subsection{Explicit certification for small moduli (\texorpdfstring{$q = 3, \dots, 16$}{q = 3..16})}\label{subsec:lb-small}
+
+For $q = 3$, every $3$-regular graph is itself a non-trivial $0 \pmod 3$ induced subgraph, while at $d = 4$ the configuration-model first-moment exponent is strictly positive ($\Psi_{4, 3} = \frac{1}{2}\Psi^{\mathrm{bip}}_{4, 3} \approx +0.013251 > 0$ at $\alpha \approx 0.5957$), so the first-moment method cannot rule out witnesses in random $4$-regular graphs. Instead, the following elementary deterministic construction establishes $\Dbip(3) \ge 5$ and $M(3) \ge 5$ directly.
+
+\begin{proposition}[Deterministic witness for $q = 3$]\label{prop:fano-q3}
+Let $\Gamma = (L, R)$ be the incidence (Heawood) graph of the Fano plane $\mathrm{PG}(2, 2)$, with $7$ points $L$ and $7$ lines $R$, and let $H = (L, R)$ be its $14$-vertex $4$-regular bipartite complement ($p \sim_H \ell \iff p \notin \ell$; concretely, $L = R = \Z_7$ with $i \sim_H j \iff j - i \in \{0, 1, 2, 4\} \pmod 7$). Then $H$ contains no non-trivial $0 \pmod 3$ induced subgraph. Consequently,
+\[
+  M(3) \;\ge\; \Dbip(3) \;\ge\; 5.
+\]
+\end{proposition}
+
+\begin{proof}
+Recall that in $\mathrm{PG}(2, 2)$, each of the $7$ points lies on $3$ lines, each of the $7$ lines contains $3$ points, any two distinct points lie on a unique line, and any two distinct lines intersect in a unique point. (In the $\Z_7$ coordinatization, $\{3, 5, 6\} = \Z_7 \setminus \{0, 1, 2, 4\}$ is a $(7, 3, 1)$ difference set in $\Z_7$, so $i \sim_\Gamma j \iff j - i \in \{3, 5, 6\}$ realizes $\mathrm{PG}(2, 2)$ and $H$ is $4$-regular.)
+
+Suppose for contradiction that $F = H[A \cup B]$ ($A \subseteq L$, $B \subseteq R$, $A \cup B \neq \emptyset$) is a non-trivial $0 \pmod 3$ induced subgraph of $H$. Because every vertex $v \in A \cup B$ satisfies $3 \le d_F(v) \le \Delta(H) = 4$ and $3 \mid d_F(v)$, the subgraph $F$ must be $3$-regular. Counting edges of the bipartite graph $F$ from both sides gives $3|A| = |E(F)| = 3|B|$, so $|A| = |B| =: k$. Since $A \cup B \neq \emptyset$, $A$ is non-empty, and picking any $p \in A$ yields $k = |B| \ge d_F(p) = 3$; as $A \subseteq L$, we have $k \in \{3, 4, 5, 6, 7\}$.
+
+Passing to the bipartite complement $\Gamma$, every point $p \in A$ has $d_{\Gamma[A \cup B]}(p) = |B| - d_F(p) = k - 3$, and every line $\ell \in B$ has $d_{\Gamma[A \cup B]}(\ell) = |A| - d_F(\ell) = k - 3$. Setting $A^c := L \setminus A$ and $B^c := R \setminus B$ (so $|A^c| = |B^c| = 7 - k$), $3$-regularity of $\Gamma$ implies that every point $p \in A$ lies on exactly $3 - (k - 3) = 6 - k$ lines of $B^c$, and every line $\ell \in B$ contains exactly $6 - k$ points of $A^c$. We check all five possible values of $k$:
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{$k = 7$:} Every $p \in A$ has degree $k - 3 = 4$ in $\Gamma[A \cup B]$, impossible since $\Delta(\Gamma) = 3$.
+  \item \emph{$k = 6$:} Here $|A^c| = |B^c| = 1$; write $B^c = \{\ell_0\}$. Every $p \in A$ lies on $6 - 6 = 0$ lines of $B^c$, so $\ell_0 \cap A = \emptyset$, forcing $\ell_0 \subseteq A^c$---contradicting $|\ell_0| = 3 > 1 = |A^c|$.
+  \item \emph{$k = 5$:} Here $|A| = 5$ and $|B^c| = 2$; write $B^c = \{\ell_1, \ell_2\}$ with $\ell_1 \neq \ell_2$. In $\mathrm{PG}(2, 2)$, $|\ell_1| = |\ell_2| = 3$ and $|\ell_1 \cap \ell_2| = 1$, so the set of points lying on exactly one of $\ell_1, \ell_2$ has size $|\ell_1 \triangle \ell_2| = 3 + 3 - 2 = 4$. Yet every $p \in A$ lies on exactly $6 - 5 = 1$ line of $B^c$, forcing $A \subseteq \ell_1 \triangle \ell_2$, which contradicts $|A| = 5 > 4$.
+  \item \emph{$k = 4$:} Here $|A^c| = 3$ and $|B| = 4$. Every line $\ell \in B$ meets $A^c$ in exactly $6 - 4 = 2$ points. Because any two distinct points of $\mathrm{PG}(2, 2)$ lie on a unique line, the map $\ell \mapsto \ell \cap A^c$ is an injection from $B$ into $\binom{A^c}{2}$, forcing $|B| \le \binom{3}{2} = 3$---contradicting $|B| = 4$.
+  \item \emph{$k = 3$:} Here $|A^c| = 4$ and $|B| = 3$. Every line $\ell \in B$ meets $A^c$ in $6 - 3 = 3$ points, i.e.\ $\ell \subseteq A^c$. Taking any two distinct lines $\ell_1, \ell_2 \in B$, we have $|\ell_1 \cap \ell_2| = 1$ in $\mathrm{PG}(2, 2)$, so $|\ell_1 \cup \ell_2| = 3 + 3 - 1 = 5 > 4 = |A^c|$, a contradiction.
+\end{itemize}
+All five cases are impossible, so $H$ has no non-trivial $0 \pmod 3$ induced subgraph. Since $H$ is a non-empty $4$-regular simple bipartite graph, $\delta(H) = d(H) = 4$, whence $\Dbip(3) \ge 5$ and $M(3) \ge \Dbip(3) \ge 5$.
+\end{proof}
+
+For $q \in \{4, 5, 6, 7, 8, 9, 10, 12, 16\}$, instead of the relaxed one-variable bracket~\eqref{eq:psi-gen-1var}, we rigorously certify strict negativity of the exact generating-function exponents $\Psi_{d, q}(\alpha, \theta)$ and $\Psi^{\mathrm{bip}}_{d, q}(\alpha, \beta, \theta)$ across the entire Regime-2 feasible domain via outward-rounded interval arithmetic (\texttt{mpmath.iv} at $50$-digit precision in \texttt{scripts/certify\_afk.py}).
+
+A subtle analytic feature occurs whenever $2q \le d$ ($q \in \{7, 8, 9, 10, 12, 16\}$): writing $\Lambda_{d, q}(\mu) := \inf_{z > 0}(\ln P_{d, q}(z) - \mu \ln z)$ for $\mu \in [q, r_{\max}]$ (where $r_{\max} = \lfloor d/q \rfloor q \le d - 1$), the saddle point $z^*(\mu)$ satisfies $z^*(\mu) = \Theta\bigl((\mu - q)^{1/q}\bigr)$ as $\mu \to q^+$, so $\Lambda'_{d, q}(\mu) = -\ln z^*(\mu) \to +\infty$ as $\mu \to q^+$. Hence the true mixed-degree maximum always shifts strictly into $\mu^* = q + O(10^{-3}) > q$, and naive grid or Lipschitz bounds fail near $\mu = q^+$. The following elementary observation completely eliminates this boundary singularity.
+
+\begin{proposition}[Fixed-$z_0$ interval upper-bound certification]\label{prop:fixed-z-cert}
+Fix integers $q \ge 3$ and $d \ge q + 1$ with $q \nmid d$, let $r_{\max} := \lfloor d/q \rfloor q \le d - 1$, and let $\varepsilon_{\mathrm{gen}}, \varepsilon_{\mathrm{bip}} \in (0, \varepsilon_{\mathrm{cap}}]$ satisfy~\eqref{eq:eps-cutoffs} in Lemma~\ref{lem:regime1}. Define the Regime-2 feasible domains
+\begin{align*}
+  \mathcal{D}_{\mathrm{gen}} &\;:=\; \bigl\{(\alpha, \mu) \in [\varepsilon_{\mathrm{gen}}, 1) \times [q, r_{\max}] \;:\; C(\alpha, \mu) := d(1 - 2\alpha) + \alpha\mu \ge 0\bigr\}, \\
+  \mathcal{D}_{\mathrm{bip}} &\;:=\; \Bigl\{(\alpha, \beta, \theta) \;:\; \tfrac{q}{d}\varepsilon_{\mathrm{bip}} \le \alpha \le \beta < 1,\; \alpha + \beta \ge 2\varepsilon_{\mathrm{bip}},\; \tfrac{\theta}{\alpha}, \tfrac{\theta}{\beta} \in [q, r_{\max}],\; W(\alpha, \beta, \theta) \ge 0\Bigr\},
+\end{align*}
+where $W(\alpha, \beta, \theta) := d(1 - \alpha - \beta) + \theta$.
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em]
+  \item \emph{(Pointwise fixed-$z_0$ domination.)} For every fixed $z_0 > 0$ and every $(\alpha, \mu) \in \mathcal{D}_{\mathrm{gen}}$ (with $\theta = \alpha\mu/2$),
+  \begin{align*}
+    \Psi_{d, q}\!\left(\alpha, \frac{\alpha\mu}{2}\right)
+    \;\le\; \widehat{\Psi}_{d, q}(\alpha, \mu; z_0)
+    \;:=\;& H(\alpha) + \alpha\bigl(\ln P_{d, q}(z_0) - \mu\ln z_0\bigr) + \frac{\alpha\mu}{2}\ln(\alpha\mu) \\
+          &+ d(1 - \alpha)\ln\bigl(d(1 - \alpha)\bigr) - \frac{C(\alpha,\mu)}{2}\ln C(\alpha,\mu) - \frac{d}{2}\ln d.
+  \end{align*}
+  Likewise, for every fixed $z_{1,0}, z_{2,0} > 0$ and every $(\alpha, \beta, \theta) \in \mathcal{D}_{\mathrm{bip}}$,
+  \begin{align*}
+    \Psi^{\mathrm{bip}}_{d, q}(\alpha, \beta, \theta)
+    \;\le\; \widehat{\Psi}^{\mathrm{bip}}_{d, q}(\alpha, \beta, \theta; z_{1,0}, z_{2,0})
+    \;:=\;& H(\alpha) + H(\beta) + \alpha\ln P_{d, q}(z_{1,0}) + \beta\ln P_{d, q}(z_{2,0}) \\
+          &- \theta\ln(z_{1,0} z_{2,0}) + \theta\ln\theta + d(1 - \alpha)\ln\bigl(d(1 - \alpha)\bigr) \\
+          &+ d(1 - \beta)\ln\bigl(d(1 - \beta)\bigr) - W\ln W - d\ln d.
+  \end{align*}
+  \item \emph{(Complete finite-box covering criterion.)} Suppose $\mathcal{D}_{\mathrm{gen}}$ (resp.\ $\mathcal{D}_{\mathrm{bip}}$) is covered by finitely many axis-aligned boxes $\{R_j\}_{j=1}^N$ such that on each box $R_j$, either $R_j \cap \mathcal{D}_{\mathrm{gen}} = \emptyset$ (resp.\ $R_j \cap \mathcal{D}_{\mathrm{bip}} = \emptyset$) is certified by outward-rounded interval bounds on the feasibility constraints, or there exists $z_{0,j} > 0$ (resp.\ $(z_{1,0,j}, z_{2,0,j}) \in (0,\infty)^2$, or the one-variable bound~\eqref{eq:psi-bip-1var}) whose outward-rounded interval enclosure over $R_j$ has upper endpoint $\le -\delta_j < 0$. Then setting $\delta_* := \min_j \delta_j > 0$, both $G_{n, d}$ (with $dn$ even) and $B_{n, n, d}$ asymptotically almost surely contain no non-trivial $0 \pmod q$ induced subgraph, proving $M(q) \ge \Dbip(q) \ge d + 1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) By definition of the infimum, $\Lambda_{d, q}(\mu) = \inf_{z > 0}(\ln P_{d, q}(z) - \mu\ln z) \le \ln P_{d, q}(z_0) - \mu\ln z_0$ holds pointwise for every fixed $z_0 > 0$ and every $\mu \in [q, r_{\max}]$, which is affine in $\mu$ with finite slope $-\ln z_0$ (free of any singularity at $\mu = q$). Substituting this bound into the definitions of $\Psi_{d, q}$ and $\Psi^{\mathrm{bip}}_{d, q}$ (noting $\alpha\frac{\theta}{\alpha}\ln z_{1,0} + \beta\frac{\theta}{\beta}\ln z_{2,0} = \theta\ln(z_{1,0} z_{2,0})$) proves~(i).
+
+(ii) By part~(i) and the soundness of outward-rounded interval arithmetic, $\sup_{\mathcal{D}_{\mathrm{gen}}} \Psi_{d, q} \le -\delta_* < 0$ (and $\sup_{\mathcal{D}_{\mathrm{bip}}} \Psi^{\mathrm{bip}}_{d, q} \le -\delta_* < 0$). Every simple valid subset $S$ in $\CM(n, d)$ satisfies either $q + 1 \le |S| \le \varepsilon_{\mathrm{gen}} n$ (eliminated by Lemma~\ref{lem:regime1}(i) at rate $O_{d,q}(n^{-(q+1)(q-2)/4}) = o(1)$) or $|S| > \varepsilon_{\mathrm{gen}} n$, in which case $(\alpha, \mu) = (|S|/n, 2e/|S|) \in \mathcal{D}_{\mathrm{gen}}$ by Lemma~\ref{lem:linear-rate}(i), so the $O(n^2)$ Regime-2 pairs contribute at most $O(n^2)\exp\bigl((-\delta_* + O_d(\ln n / n))n\bigr) = o(1)$. Symmetrically, in $\BCM(n, n, d)$, every simple valid pair $(A, B)$ satisfies either $2q \le |A| + |B| \le 2\varepsilon_{\mathrm{bip}} n$ (eliminated by Lemma~\ref{lem:regime1}(ii) at rate $O_{d,q}(n^{-q(q-2)/2}) = o(1)$) or $|A| + |B| > 2\varepsilon_{\mathrm{bip}} n$; by Lemma~\ref{lem:regime1}(ii) and symmetry $\Psi^{\mathrm{bip}}_{d, q}(\alpha, \beta, \theta) = \Psi^{\mathrm{bip}}_{d, q}(\beta, \alpha, \theta)$, swapping $(A, B)$ if $|A| > |B|$ places $(\alpha, \beta, \theta) \in \mathcal{D}_{\mathrm{bip}}$, so the $O(n^3)$ Regime-2 triples contribute at most $O(n^3)\exp\bigl((-\delta_* + O_d(\ln n / n))n\bigr) = o(1)$. Because $\Prob(\text{simple}) = \Omega_d(1)$ by~\eqref{eq:simple-prob}, Markov's inequality implies that $G_{n, d}$ and $B_{n, n, d}$ a.a.s.\ have no non-trivial $0 \pmod q$ induced subgraph, proving $\Dbip(q) \ge d + 1$ and $M(q) \ge \Dbip(q) \ge d + 1$.
+\end{proof}
+
+For the flagship case $q = 4$, $d = 6$, only $m = 1$ exists since $2q = 8 > 6$, so $P_{6, 4}(z) = \binom{6}{4} z^4 = 15 z^4$ and $\theta = 2\alpha$ is fixed (in $\BCM(n, n, 6)$, $4a = e = 4b$ additionally forces $\alpha = \beta$, where $\frac{1}{2}\Psi^{\mathrm{bip}}_{6,4}(\alpha,\alpha,4\alpha) = \Psi_{6,4}(\alpha, 2\alpha)$ identically). With $\varepsilon_{\mathrm{cap}} = \frac{4}{12e} \approx 0.122626$, Lemma~\ref{lem:regime1} gives $B_{\mathrm{gen}} \approx 76.2655$ (certified cutoff $\varepsilon_{\mathrm{gen}} = 0.00655$, bracket $\le 0.499539 \le \frac{1}{2}$) and $B_{\mathrm{bip}} \approx 33.4566$ (certified cutoff $\varepsilon_{\mathrm{bip}} = 0.00745$, $2\varepsilon_{\mathrm{bip}} = 0.0149$, bracket $\le 0.498505 \le \frac{1}{2}$), eliminating all $k \le 0.00655 n$ (general) and $a + b \le 0.0149 n$ (bipartite) at rates $O(n^{-2.5})$ and $O(n^{-4})$, respectively. Because $\Psi_{6, 4}(\alpha, 2\alpha) \to 0^-$ as $\alpha \to 0^+$, checking the Regime-2 left endpoint is essential: at $\alpha = 0.00655$, $\Psi_{6, 4}(0.00655, 2 \cdot 0.00655) \approx -0.027066 < -0.024630$, and adaptive interval branch-and-bound certifies strictly negative global upper bounds ($-0.015480$ general and $-0.011711$ bipartite across $43$ boxes each), with interior maximum $-0.024630 < 0$ at $\alpha^* \approx 0.5507$ (cross-checked against the exact finite-$n$ factorial formula at $n = 1000$, $\alpha = 0.55$: $-0.027699$ general and $-0.025992$ per side bipartite), while at $d = 7$ the peak jumps sharply positive to $+0.051498$ at $\alpha = 0.4609$. Since the simplicity probabilities at $d = 6$ are $e^{-35/4} \approx 1.585 \times 10^{-4}$ (general) and $e^{-25/2} \approx 3.727 \times 10^{-6}$ (bipartite), both $G_{n, 6}$ and $B_{n, n, 6}$ a.a.s.\ have no non-trivial $0 \pmod 4$ induced subgraph, proving $M(4) \ge \Dbip(4) \ge 7$.
+
+Table~\ref{tab:lb} summarizes the rigorous interval-arithmetic certification across $q \in \{4, 5, 6, 7, 8, 9, 10, 12, 16\}$ (using Proposition~\ref{prop:fixed-z-cert} in \texttt{scripts/certify\_afk.py}, certifying strictly negative upper bounds on every leaf box across $37$--$6{,}488$ boxes per domain; boxes are pruned once their outward-rounded upper bound is strictly negative, so the certified global upper bounds sit safely below $0$ above the true interior peaks). Although mixed degrees $2q, 3q \le d$ shift the true maximizing average internal degree slightly above $q$ ($\mu^* = q + O(10^{-3})$) for all six moduli $q \in \{7, 8, 9, 10, 12, 16\}$, remarkably the certified maximum degree $d_{\max}$ still agrees to the exact integer with the single-degree ($q$-regular) threshold and agrees identically between general and bipartite $d$-regular graphs.
+
+\begin{table}[htbp]
+\centering
+\caption{Rigorous interval-arithmetic mixed-degree configuration-model certification across $q \in \{4, \dots, 16\}$ (\texttt{scripts/certify\_afk.py}, Proposition~\ref{prop:fixed-z-cert}, $50$-digit \texttt{mpmath.iv}). For each $q$, $d_{\max}$ is the largest degree ($q \nmid d_{\max}$) with certified strictly negative global upper bounds over all of $\mathcal{D}_{\mathrm{gen}}$ and $\mathcal{D}_{\mathrm{bip}}$ (last two columns), proving $M(q) \ge \Dbip(q) \ge d_{\max} + 1$. The asymptotic limit is $\sqrt{2\pi}/e \approx 0.92214$.}\label{tab:lb}
+\vspace{2pt}
+\footnotesize
+\begin{tabular}{@{}r r r r r r r r r@{}}
+\toprule
+$q$ & $d_{\max}$ & Proven LB & $d_{\max} / q^{3/2}$ & Peak $\Psi^*_{d_{\max}, q}$ & Peak $\alpha^*$ & Peak $\mu^*$ & Gen.\ cert.\ UB & Bip.\ cert.\ UB \\
+\midrule
+4  & 6  & $\ge 7$  & 0.7500 & $-0.024630$ & 0.5507 & 4.00000  & $-0.015480$ & $-0.011711$ \\
+5  & 9  & $\ge 10$ & 0.8050 & $-0.000066$ & 0.4633 & 5.00000  & $-0.000034$ & $-0.000038$ \\
+6  & 11 & $\ge 12$ & 0.7485 & $-0.042914$ & 0.4662 & 6.00000  & $-0.032127$ & $-0.031330$ \\
+7  & 15 & $\ge 16$ & 0.8099 & $-0.010745$ & 0.4023 & 7.00134  & $-0.006000$ & $-0.005625$ \\
+8  & 19 & $\ge 20$ & 0.8397 & $-0.000506$ & 0.3673 & 8.00188  & $-0.000291$ & $-0.000256$ \\
+9  & 22 & $\ge 23$ & 0.8148 & $-0.014565$ & 0.3605 & 9.00111  & $-0.007349$ & $-0.007449$ \\
+10 & 27 & $\ge 28$ & 0.8538 & $-0.000245$ & 0.3294 & 10.00133 & $-0.000130$ & $-0.000123$ \\
+12 & 35 & $\ge 36$ & 0.8420 & $-0.008012$ & 0.3092 & 12.00063 & $-0.004245$ & $-0.004094$ \\
+16 & 56 & $\ge 57$ & 0.8750 & $-0.000531$ & 0.2630 & 16.00021 & $-0.000288$ & $-0.000272$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%==============================================================================
+\section{\texorpdfstring{$k$}{k}-Partite \texorpdfstring{$k$}{k}-Uniform Hypergraphs: Proof of Theorem~\ref{thm:hypergraph}}\label{sec:hypergraph}
+%==============================================================================
+
+Let $H = (V_1, \dots, V_k)$ be a finite simple $k$-partite $k$-uniform hypergraph ($k \ge 3$) with $|V_k| = \max_{1 \le i \le k} |V_i|$. Given $A_1 \subseteq V_1, \dots, A_{k-1} \subseteq V_{k-1}$, put $A := A_1 \cup \dots \cup A_{k-1}$ and $B(A) := \{u \in V_k : d_A(u) \equiv 0 \pmod q \text{ and } d_A(u) \ge q\}$, where $d_A(u)$ counts hyperedges of $H$ in $A_1 \times \dots \times A_{k-1} \times \{u\}$. Throughout this section we canonically identify each hyperedge $\{v_1, \dots, v_k\} \in E(H)$ (with $v_i \in V_i$) with the ordered $k$-tuple $(v_1, \dots, v_k) \in V_1 \times \dots \times V_k$.
+
+\subsection{Davenport peeling and isolation pruning for \texorpdfstring{$k$}{k}-partite hypergraphs}\label{subsec:hyp-peel}
+
+The algebraic half of Theorem~\ref{thm:bipartite} transfers verbatim to every $k \ge 3$. For each $u \in B(A)$ and each $v \in A_i$ ($1 \le i \le k - 1$), let $m_u(v) \in \Z_{\ge 0}$ be the number of hyperedges of $H$ in $A_1 \times \dots \times A_{k-1} \times \{u\}$ that contain $v$. Because $H$ is $k$-partite, every hyperedge in $H[A \cup S_B]$ (for any $S_B \subseteq B(A)$) contains a \emph{unique} vertex $u \in S_B$, so the exact degree of $v \in A_i$ in $H[A \cup S_B]$ is $d_{H[A \cup S_B]}(v) = \sum_{u \in S_B} m_u(v)$.
+Define $w(u) \in \Z_q^A$ by $w(u)_v := m_u(v) \bmod q$. If $|B(A)| - C_q |A| \ge \gamma |V_k| > 0$, Lemma~\ref{lem:davenport-peeling} produces a subset $S_B \subseteq B(A)$ with $|S_B| \ge \gamma |V_k| > 0$ such that $d_{H[A \cup S_B]}(v) \equiv 0 \pmod q$ for every $v \in A$. Setting $A'_i := \{v \in A_i : d_{H[A \cup S_B]}(v) > 0\}$ ($1 \le i \le k - 1$) and $F := H[A'_1 \cup \dots \cup A'_{k-1} \cup S_B]$, no deleted vertex $v \in A_i \setminus A'_i$ lies in any hyperedge of $H[A \cup S_B]$, so every $u \in S_B$ retains its exact degree $d_F(u) = d_A(u) \in q\Z_{>0}$ and every $v \in A'_i$ has $d_F(v) \in q\Z_{>0}$. Finally, picking any $u_0 \in S_B$, whenever $\Delta_1(L_u) \le \Delta$ for every $u \in V_k$ (in particular, whenever $\Delta_2(H) \le \Delta$), each vertex $v \in A'_i$ lies in at most $\Delta$ hyperedges of $F$ containing $u_0$, so double counting $d_F(u_0) \ge q$ yields $|A'_i| \ge \lceil q / \Delta \rceil$ for every $1 \le i \le k - 1$, giving
+\begin{equation}\label{eq:hyp-size}
+  |V(F)| \;=\; |S_B| + \sum_{i=1}^{k-1} |A'_i| \;\ge\; \gamma |V_k| + (k - 1)\left\lceil \frac{q}{\Delta} \right\rceil \;\ge\; \frac{\gamma}{k}\,|V(H)| + (k - 1)\left\lceil \frac{q}{\Delta} \right\rceil.
+\end{equation}
+
+\subsection{Linear \texorpdfstring{$k$}{k}-partite hypergraphs: Proof of Theorem~\ref{thm:hypergraph}(a)}\label{subsec:hyp-lin}
+
+Suppose every pair $\{u, v\}$ with $u \in V_k$ and $v \in V_1 \cup \dots \cup V_{k-1}$ lies in at most one hyperedge of $H$. Equivalently, the link $(k-1)$-graph $L_u$ of each $u \in V_k$ is a matching of $m_u = d_H(u) \ge D$ pairwise vertex-disjoint $(k-1)$-tuples in $V_1 \times \dots \times V_{k-1}$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:hypergraph}(a)]
+Assume $D \ge k(k-1)^{k-1} q^k C_q^{k-1}$ and set
+\[
+  p_{\max} \;:=\; \left(\frac{k}{(k-1)(D + 1) C_q}\right)^{1/k}, \qquad \rho_{\max} \;:=\; p_{\max}^{k-1}.
+\]
+Since $D + 1 > k(k-1)^{k-1} q^k C_q^{k-1}$, we have $p_{\max} < \frac{1}{(k-1) q C_q} < 1$. Sample $\rho \sim \Unif[0, \rho_{\max}]$, set $p := \rho^{1/(k-1)}$, and conditionally on $p$, include each vertex of $V_1 \cup \dots \cup V_{k-1}$ in $A_1 \cup \dots \cup A_{k-1}$ independently with probability $p$.
+
+For every $u \in V_k$, because the $m_u$ edges of $L_u$ are pairwise vertex-disjoint, each edge survives in $A_1 \times \dots \times A_{k-1}$ independently with probability $p^{k-1} = \rho$, so $d_A(u) \mid \rho \sim \Bin(m_u, \rho)$ \emph{exactly}. Lemma~\ref{lem:order-stat}(iii) immediately gives
+\[
+  \Prob\bigl(u \in B(A)\bigr) \;\ge\; \frac{1}{q} - \frac{1}{(m_u + 1)\rho_{\max}} \;\ge\; \frac{1}{q} - \frac{1}{(D + 1) p_{\max}^{k-1}}.
+\]
+Meanwhile, $\E[p] = \frac{1}{\rho_{\max}} \int_0^{\rho_{\max}} \rho^{1/(k-1)}\, d\rho = \frac{k-1}{k} p_{\max}$, so
+\[
+  C_q \E[|A|] \;=\; C_q \E[p]\sum_{i=1}^{k-1} |V_i| \;\le\; \frac{(k-1)^2}{k}\, C_q p_{\max}\, |V_k|.
+\]
+At our choice of $p_{\max}$, the two subtracted terms balance in ratio $1 : (k-1)$:
+\begin{equation*}
+  \frac{1}{(D + 1) p_{\max}^{k-1}} + \frac{(k-1)^2}{k} C_q p_{\max}
+  \;=\; k \left(\frac{1}{D + 1}\right)^{1/k} \left(\frac{k-1}{k}\, C_q\right)^{(k-1)/k}
+  \;=\; \left(\frac{k(k-1)^{k-1} C_q^{k-1}}{D + 1}\right)^{1/k}
+  \;<\; \frac{1}{q},
+\end{equation*}
+because $D + 1 > k^k q^k \bigl(\frac{k-1}{k} C_q\bigr)^{k-1} = k(k-1)^{k-1} q^k C_q^{k-1}$. Therefore $\E[|B(A)| - C_q |A|] > 0$, and Section~\ref{subsec:hyp-peel} yields a non-trivial $0 \pmod q$ induced subhypergraph $F$.
+\end{proof}
+
+As in Section~\ref{subsec:smallq}, interval-certified fixed-$p$ DFT optimization sharpens the finite constants for small $(k, q)$, yielding $\Dlin(3, 2) \le 56$, $\Dlin(3, 3) \le 619$, $\Dlin(3, 4) \le 2{,}820$, $\Dlin(4, 2) \le 879$, $\Dlin(4, 3) \le 27{,}878$, and $\Dlin(4, 4) \le 244{,}627$ (certified in \texttt{scripts/certify\_afk.py}; see Table~\ref{tab:fixedp} in Appendix~\ref{app:formal}).
+
+\subsection{Bounded-codegree \texorpdfstring{$k$}{k}-partite hypergraphs: Proof of Theorem~\ref{thm:hypergraph}(b)}\label{subsec:hyp-bounded}
+
+When $\Delta_1(L_u) \le \Delta$ for $u \in V_k$ (in particular, when $\Delta_2(H) \le \Delta$) with $\Delta \ge 2$, the link $(k-1)$-graphs $L_u$ are no longer matchings, so $d_A(u)$ is not binomial. To preserve exact conditional independence in the final part $V_{k-1}$, we use a two-stage sampling scheme with \emph{fixed} probabilities $(p_1, p_2)$ (avoiding the posterior coupling that a random $p_2$ would induce when conditioning on higher-multiplicity vertices).
+
+\begin{proof}[Proof of Theorem~\ref{thm:hypergraph}(b)]
+Set the fixed probabilities
+\[
+  p_1 \;:=\; \min\!\left(\frac{1}{2\Delta},\; \frac{1}{4(k-1)q C_q}\right), \qquad p_2 \;:=\; \frac{1}{4(k-1)q C_q}.
+\]
+Note that $p_1 \le p_2 \le \frac{1}{16}$ (since $k \ge 3$, $q \ge 2$, $C_q \ge 1$). Sample $A_1 \subseteq V_1, \dots, A_{k-2} \subseteq V_{k-2}$ independently with inclusion probability $p_1$ per vertex, and independently sample $A_{k-1} \subseteq V_{k-1}$ with inclusion probability $p_2$ per vertex. Then
+\begin{equation}\label{eq:hyp-exp-A}
+  C_q \E[|A|] \;=\; C_q\!\left(p_1 \sum_{i=1}^{k-2} |V_i| + p_2 |V_{k-1}|\right) \;\le\; C_q (k - 1) p_2 |V_k| \;=\; \frac{1}{4q}\,|V_k|.
+\end{equation}
+
+Fix $u \in V_k$ and let $L_u$ be its link $(k-1)$-graph on $(V_1, \dots, V_{k-1})$, which has $|E(L_u)| = d_H(u) \ge D$ edges and maximum vertex degree $\Delta_1(L_u) \le \Delta$. For each $w \in V_{k-1}$, let $E_u(w) := \{e \in E(L_u) : w \in e\}$ with $r_w := |E_u(w)| \le \Delta$, so $\sum_{w \in V_{k-1}} r_w = d_H(u) \ge D$. After Stage~1 (revealing $A_1, \dots, A_{k-2}$), let
+\[
+  c_u(w) \;:=\; \bigl|\{e \in E_u(w) : e \setminus \{w\} \subseteq A_1 \cup \dots \cup A_{k-2}\}\bigr|,
+  \qquad
+  W_u^{(1)} \;:=\; \{w \in V_{k-1} : c_u(w) = 1\}.
+\]
+
+\emph{Stage 1 (Expectation and Chebyshev concentration of $|W_u^{(1)}|$).}
+Write $Z_w := \mathbf{1}_{c_u(w) = 1}$. For each $e \in E_u(w)$, the event $\{e \setminus \{w\} \subseteq A_1 \cup \dots \cup A_{k-2}\}$ has probability $p_1^{k-2}$. Conditionally on this event, every other distinct edge $e' \in E_u(w) \setminus \{e\}$ differs from $e$ in at least one coordinate among $V_1, \dots, V_{k-2}$ (since $H$ is simple), so it is active with probability $p_1^{|e' \setminus e|} \le p_1$. By the union bound over the $r_w - 1 \le \Delta - 1$ other edges in $E_u(w)$,
+\[
+  \Prob\bigl(c_u(w) = 1\bigr) \;\ge\; \sum_{e \in E_u(w)} p_1^{k-2}\bigl(1 - (\Delta - 1) p_1\bigr) \;\ge\; \frac{1}{2}\, r_w p_1^{k-2},
+\]
+as $p_1 \le \frac{1}{2\Delta}$. Summing over $w \in V_{k-1}$ gives $\mu_u := \E[|W_u^{(1)}|] \ge \frac{1}{2} d_H(u) p_1^{k-2} \ge \frac{1}{2} D p_1^{k-2}$.
+For the variance, let $N(w) := \bigcup_{e \in E_u(w)} (e \setminus \{w\}) \subseteq V_1 \cup \dots \cup V_{k-2}$. Whenever $N(w) \cap N(w') = \emptyset$, $Z_w$ and $Z_{w'}$ depend on disjoint sets of independent vertices, so $\Cov(Z_w, Z_{w'}) = 0$. For a fixed $w$, $|N(w)| \le (k - 2) r_w \le (k - 2)\Delta$, and each $x \in N(w)$ lies in at most $\Delta$ edges of $L_u$ (at least one containing $w$), leaving at most $\Delta - 1$ choices for $w' \neq w$. Hence at most $(k - 2)\Delta(\Delta - 1)$ vertices $w' \neq w$ satisfy $N(w) \cap N(w') \neq \emptyset$. Using $\Var(Z_w) \le \E[Z_w]$ and $\Cov(Z_w, Z_{w'}) \le \E[Z_w Z_{w'}] \le \E[Z_w]$,
+\[
+  \Var\bigl(|W_u^{(1)}|\bigr)
+  \;=\; \sum_{w} \Var(Z_w) + \sum_{\substack{w \neq w' \\ N(w) \cap N(w') \neq \emptyset}} \Cov(Z_w, Z_{w'})
+  \;\le\; \bigl(1 + (k - 2)\Delta(\Delta - 1)\bigr)\, \mu_u.
+\]
+Define the good Stage-1 event $\mathcal{E}_u := \{|W_u^{(1)}| \ge \frac{1}{4} D p_1^{k-2}\}$. Since $\frac{1}{4} D p_1^{k-2} \le \frac{1}{2}\mu_u$, Chebyshev's inequality and the hypothesis $D \ge 32 q(1 + (k-2)\Delta(\Delta-1)) p_1^{-(k-2)}$ yield
+\begin{equation}\label{eq:cheb-tail}
+  \Prob(\neg \mathcal{E}_u) \;\le\; \Prob\!\left(\bigl||W_u^{(1)}| - \mu_u\bigr| > \frac{\mu_u}{2}\right)
+  \;\le\; \frac{4\Var(|W_u^{(1)}|)}{\mu_u^2}
+  \;\le\; \frac{8\bigl(1 + (k-2)\Delta(\Delta-1)\bigr)}{D p_1^{k-2}}
+  \;\le\; \frac{1}{4q}.
+\end{equation}
+
+\emph{Stage 2 (Conditional shifted-residue DFT equidistribution).}
+Let $W_u^{(\ge 2)} := \{w \in V_{k-1} : c_u(w) \ge 2\}$, and condition on the $\sigma$-algebra $\mathcal{F}_u$ generated by $(A_1, \dots, A_{k-2})$ together with $A_{k-1} \cap W_u^{(\ge 2)}$. This determines $M := |W_u^{(1)}|$ and the non-negative integer offset $S_{\ge 2}(u) := \sum_{w \in A_{k-1} \cap W_u^{(\ge 2)}} c_u(w)$.
+Because $p_2$ is deterministic and $W_u^{(1)} \cap W_u^{(\ge 2)} = \emptyset$, the random variable $Y := |A_{k-1} \cap W_u^{(1)}|$ is conditionally distributed as $\Bin(M, p_2)$ given $\mathcal{F}_u$, and $d_A(u) = S_{\ge 2}(u) + Y$. Let $r_u := (-S_{\ge 2}(u)) \bmod q \in \{0, \dots, q - 1\}$. Whenever $S_{\ge 2}(u) > 0$, every realization $Y \equiv r_u \pmod q$ automatically satisfies $S_{\ge 2}(u) + Y \ge q$; when $S_{\ge 2}(u) = 0$ (so $r_u = 0$), only $Y = 0$ fails $d_A(u) \ge q$. Hence in both cases, writing $\omega := e^{2\pi i / q}$, the exact DFT identity gives
+\begin{align*}
+  \Prob\bigl(u \in B(A) \mid \mathcal{F}_u\bigr)
+  &\;\ge\; \Prob\bigl(Y \equiv r_u \pmod q \mid \mathcal{F}_u\bigr) - \Prob(Y = 0 \mid \mathcal{F}_u) \\
+  &\;\ge\; \frac{1}{q} - (1 - p_2)^M - \frac{1}{q}\sum_{t = 1}^{q - 1} \bigl|1 - p_2 + p_2 \omega^t\bigr|^M.
+\end{align*}
+On the event $\mathcal{E}_u$, the second hypothesis $D \ge 16(k-1) q^3 C_q p_1^{-(k-2)}$ ensures $M \ge \frac{1}{4} D p_1^{k-2} \ge 4(k-1) q^3 C_q = q^2 / p_2$.
+Using $\sin(\pi s / q) \ge 2s / q$ for $s = \min(t, q - t) \in \{1, \dots, \lfloor q/2 \rfloor\}$ and $p_2 \le \frac{1}{16}$,
+\[
+  \bigl|1 - p_2 + p_2 \omega^t\bigr|^2 \;=\; 1 - 4p_2(1 - p_2)\sin^2\!\left(\frac{\pi s}{q}\right)
+  \;\le\; \exp\!\left(-\frac{16 p_2(1 - p_2) s^2}{q^2}\right),
+\]
+whence $\bigl|1 - p_2 + p_2 \omega^t\bigr|^M \le \exp\bigl(-8(1 - p_2) s^2\bigr) \le e^{-7 s}$. Therefore, on $\mathcal{E}_u$,
+\[
+  \frac{1}{q}\sum_{t=1}^{q-1} \bigl|1 - p_2 + p_2 \omega^t\bigr|^M \;\le\; \frac{2}{q}\sum_{s=1}^{\infty} e^{-7s} \;=\; \frac{2 e^{-7}}{q(1 - e^{-7})} \;<\; \frac{0.002}{q},
+\]
+and $(1 - p_2)^M \le e^{-M p_2} \le e^{-q^2} \le \frac{2 e^{-4}}{q} < \frac{0.037}{q}$ for every $q \ge 2$. Thus $\Prob(u \in B(A) \mid \mathcal{F}_u) \ge \frac{3}{4q}$ on $\mathcal{E}_u$. Taking expectations and combining with~\eqref{eq:cheb-tail} gives
+\[
+  \Prob\bigl(u \in B(A)\bigr) \;\ge\; \left(1 - \frac{1}{4q}\right)\frac{3}{4q} \;\ge\; \left(1 - \frac{1}{8}\right)\frac{3}{4q} \;=\; \frac{21}{32 q}.
+\]
+Subtracting~\eqref{eq:hyp-exp-A} gives $\E[|B(A)| - C_q |A|] \ge \bigl(\frac{21}{32q} - \frac{1}{4q}\bigr)|V_k| = \frac{13}{32q} |V_k|$. Applying Section~\ref{subsec:hyp-peel} and~\eqref{eq:hyp-size} yields the desired induced $0 \pmod q$ subhypergraph $F$ with $|V(F)| \ge \frac{13}{32 k q} |V(H)| + (k - 1)\lceil q/\Delta \rceil$.
+\end{proof}
+
+\subsection{Unbounded codegree defeats independent sampling}\label{subsec:star-obstruction}
+
+\begin{proposition}[Star-link obstruction]\label{prop:star-obstruction}
+Let $k \ge 3$ and $q \ge 2$, and let $H = (V_1, \dots, V_k)$ be a balanced non-empty $k$-partite $k$-uniform hypergraph ($|V_1| = \dots = |V_k| = n \ge 1$) in which every $u \in V_k$ has link $(k-1)$-graph $L_u$ contained in $\{v^*(u)\} \times V_2 \times \dots \times V_{k-1}$ for some hub vertex $v^*(u) \in V_1$ (for instance, when $k = 3$ and every $L_u$ is a star $K_{1, D}$ with center $v^*(u) \in V_1$ and $D \ge 1$ leaves in $V_2$).
+\begin{enumerate}[label=(\roman*), leftmargin=2.2em]
+  \item For every choice of independent vertex sampling probabilities $(p_1, \dots, p_{k-1}) \in (0, 1)^{k-1}$ (sampling $A_i \subseteq V_i$ independently at rate $p_i$) and every $D \ge 1$, each $u \in V_k$ satisfies the universal bound
+  \[
+    \Prob\bigl(u \in B(A)\bigr) \;\le\; p_1 \;<\; C_q \sum_{i=1}^{k-1} p_i,
+  \]
+  and consequently
+  \[
+    \E\bigl[|B(A)| - C_q |A|\bigr] \;\le\; \left(p_1 - C_q \sum_{i=1}^{k-1} p_i\right) n \;<\; 0.
+  \]
+  More generally, $\E\bigl[|B(A)| - C_q |A|\bigr] < 0$ holds for every probability mixture of $(p_1, \dots, p_{k-1}) \in [0, 1]^{k-1}$ satisfying $\E\bigl[\sum_{i=1}^{k-1} p_i\bigr] > 0$ (and every $D \ge 1$).
+  \item When $k = 3$ and every link $L_u$ is a star $K_{1, D}$ ($D \ge 1$), for any fixed $(p_1, p_2) \in (0, 1)^2$ one has $\Prob(u \in B(A)) = p_1\, f_q(D, p_2)$, and therefore
+  \[
+    \Prob\bigl(u \in B(A)\bigr) \;=\; \frac{p_1}{q} + o_D(1) \qquad (D \to \infty \text{ with } p_1, p_2 \text{ fixed}).
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) For $u \in B(A)$ to occur, we need $d_A(u) \ge q > 0$, which requires $v^*(u) \in A_1$. Hence for any $(p_1, \dots, p_{k-1}) \in (0, 1)^{k-1}$, $\Prob(u \in B(A)) \le \Prob(v^*(u) \in A_1) = p_1$. Because $C_q \ge q - 1 \ge 1$ and $k \ge 3$, we have $p_2 > 0$ and
+\[
+  p_1 - C_q \sum_{i=1}^{k-1} p_i \;=\; -(C_q - 1) p_1 - C_q \sum_{i=2}^{k-1} p_i \;\le\; -C_q p_2 \;<\; 0.
+\]
+Summing over $u \in V_k$ and subtracting $C_q \E[|A|] = C_q \bigl(\sum_{i=1}^{k-1} p_i\bigr) n$ yields $\E[|B(A)| - C_q |A|] \le \bigl(p_1 - C_q \sum_{i=1}^{k-1} p_i\bigr) n < 0$. For an arbitrary probability mixture on $[0, 1]^{k-1}$ with $\E\bigl[\sum_{i=1}^{k-1} p_i\bigr] > 0$, condition on $(p_1, \dots, p_{k-1})$: on the event $\{p_2 = \dots = p_{k-1} = 0\}$, since $k \ge 3$ we have $A_2 = \emptyset$ and hence $|B(A)| = 0$ almost surely, giving $\E[|B(A)| - C_q |A| \mid p_1, \dots, p_{k-1}] = -C_q p_1 n \le 0$ (strictly negative when $p_1 > 0$); on the complementary event $\{\sum_{i=2}^{k-1} p_i > 0\}$, the bound above gives $\E[|B(A)| - C_q |A| \mid p_1, \dots, p_{k-1}] \le -C_q\bigl(\sum_{i=2}^{k-1} p_i\bigr) n < 0$. Since $\Prob\bigl(\sum_{i=1}^{k-1} p_i > 0\bigr) > 0$, taking expectations gives $\E[|B(A)| - C_q |A|] < 0$.
+
+(ii) When $k = 3$ and $L_u \cong K_{1, D}$ with center $v^*(u) \in V_1$ and $D$ leaves in $V_2$, the indicator $\mathbf{1}_{v^*(u) \in A_1}$ is independent of the number of selected leaves ($\sim \Bin(D, p_2)$), so $\Prob(u \in B(A)) = p_1\, f_q(D, p_2)$ identically for every $D \ge 1$. For fixed $(p_1, p_2) \in (0, 1)^2$, the DFT representation in Section~\ref{subsec:smallq} satisfies $f_q(D, p_2) = \frac{1}{q} + o_D(1)$ as $D \to \infty$ (since $1 - p_2 < 1$ and $r_t(p_2) < 1$ for $1 \le t \le q - 1$), giving $\Prob(u \in B(A)) = p_1/q + o_D(1)$.
+\end{proof}
+
+%==============================================================================
+\section{Concluding Remarks and Open Problems}\label{sec:open}
+%==============================================================================
+
+Our results open several concrete directions in extremal and structural graph theory.
+
+\begin{problem}[Closing the bipartite exponent gap]\label{prob:bip-gap}
+Determine the true asymptotic order of $\Dbip(q)$, currently bracketed by
+\[
+  (1 - o(1))\,\frac{\sqrt{2\pi}}{e}\, q^{3/2} \;\le\; \Dbip(q) \;\le\; \lceil 2 q^2 C_q \rceil \;=\;
+  \begin{cases}
+    2 q^2 (q - 1) & \text{if } q \text{ is a prime power},\\
+    \lceil 2 q^3 \ln q \rceil & \text{if } q \text{ is not a prime power}
+  \end{cases}
+\]
+(with $\Dbip(q) \le \lceil 2 q^3 \ln q \rceil$ for all $q \ge 2$). Even for $q = 3$ and $q = 4$, narrowing $5 \le \Dbip(3) \le 20$ and $7 \le \Dbip(4) \le 50$ is open. For \emph{arbitrary (non-regular)} bipartite graphs of minimum degree $\delta(H) \ge D$, any improvement below $O(q^2 C_q)$ (i.e.\ $O(q^3)$ for prime powers) must move beyond independent sampling of $A \subseteq L$ coupled with worst-case Davenport peeling on $\Z_q^{|A|}$: vertices of degrees spanning $[D, 2D]$ average out binomial peaks to $1/q + o(1)$, while Proposition~\ref{prop:binary-dav} shows that binary restriction leaves the Davenport slope at least $q - 1$. By contrast, in the \emph{$D$-regular} bipartite case, fixed-$p$ sampling at $p = q/D \asymp \bigl(2 C_q \sqrt{2\pi q}\bigr)^{-1}$ with $D = \lceil 2\sqrt{2\pi}\, q^{3/2} C_q \rceil$ ($O(q^{5/2})$ for prime powers) already achieves $f_q(D, p) \ge \Prob(\Bin(D, p) = q) > (2\sqrt{2\pi q})^{-1} \ge C_q p$, bypassing the non-regular $O(q^3)$ barrier.
+\end{problem}
+
+\begin{problem}[Polynomial growth of $M(q)$]\label{prob:Mq}
+Is $M(q) = q^{O(1)}$? Theorem~\ref{thm:general} proves $M(q) < \infty$ with an upper bound singly exponential in $\Dbip(q) / c_{K_{q+1}}$ via~\cite{KLST2020} (originally conjectured in~\cite{EKT2019}); as noted in Remark~\ref{rem:klw}, exploiting $K_{t, t}$-freeness at $t = R(q + 1, q)$ via~\cite{KLW2026} shaves off the $\log\log d$ denominator without breaking the singly exponential barrier, so a polynomial bound on $M(q)$ will likely require bypassing general induced bipartite extraction. In particular, does every non-empty finite simple graph with chromatic number $\chi(G) \ge 7$ (or average degree $d(G) \ge 7$) contain a non-trivial $0 \pmod 4$ induced subgraph? Computational checks via exact MILP in \texttt{scripts/certify\_afk.py} confirm witnesses in the $K_5$-free $\chi = 7$ Kneser graph $\mathrm{KG}(9, 2)$, the triangle-free $\chi = 7$ Mycielski graph $M_7$, and $\mathrm{Paley}(29)$ ($\chi = 8$).
+\end{problem}
+
+\begin{problem}[Non-zero residues $3 \le r \le q - 1$ and the parity obstruction]\label{prob:nonzero-r}
+For $q \ge 4$ and $3 \le r \le q - 1$, does there exist a finite threshold $\Dbip(q, r)$ forcing a non-empty induced subgraph with all degrees $\equiv r \pmod q$ in every bipartite graph with $\delta(H) \ge \Dbip(q, r)$? (Recall that $r = 1$ is trivial at $\delta \ge 1$ via $K_2$ and $r = 2$ is trivial at $d(G) \ge 2$ via a shortest cycle.)
+
+A natural attempt is to sample $A \subseteq L$, collect $B_r(A) := \{u \in R : d_A(u) \equiv r \pmod q\}$, peel vertices $v \in A$ of degree $< t$ into $B_r$ (along with their neighbors in $B_r$) via the potential $|B_r| - t|A|$ to obtain a dense pair $(A^*, B^*)$ with $d_{A^*}(u) \equiv r \pmod q$ for all $u \in B^*$ and $d_{B^*}(v) \ge t$ for all $v \in A^*$, and then solve the inhomogeneous system $\sum_{u \in S_B} w(u) \equiv (r, \dots, r) \pmod q$ over $S_B \subseteq B^*$. However, this fixed-$A^*$ inhomogeneous step is \emph{provably obstructed} even for arbitrarily large degree $t$ and density $|B^*| / |A^*|$:
+
+\begin{proposition}[Parity-locked obstruction for $q = 4, r = 3$]\label{prop:parity-obs}
+Let $A^* = C \sqcup D$ with $|C| = 3$ and $|D| = 10$, and let $B^*$ consist of all $\binom{3}{2}\binom{10}{5} = 756$ vertices adjacent to exactly $2$ vertices of $C$ and $5$ vertices of $D$. Then every $u \in B^*$ satisfies $d_{A^*}(u) = 7 \equiv 3 \pmod 4$, every $v \in A^*$ satisfies $d_{B^*}(v) \ge 378$, and $|B^*| / |A^*| \approx 58.15$, yet \emph{no} subset $S_B \subseteq B^*$ satisfies $d_{S_B}(v) \equiv 3 \pmod 4$ for all $v \in A^*$.
+\end{proposition}
+
+\begin{proof}
+Let $W \in \{0, 1\}^{13 \times 756}$ be the $A^* \times B^*$ biadjacency matrix and $c = \mathbf{1}_C \in \F_2^{13}$. Every column $w(u)$ has exactly two $1$'s on $C$, so $c^\top W \equiv 0 \pmod 2$. On the other hand, $c^\top (3, \dots, 3)^\top = 9 \equiv 1 \pmod 2$. Hence $(3, \dots, 3)^\top$ does not lie in the column span of $W$ even modulo $2$.
+\end{proof}
+
+Despite Proposition~\ref{prop:parity-obs}, exact MILP searches (\texttt{scripts/certify\_afk.py}) found induced $3 \pmod 4$ subgraphs in $12/12$ random $d$-regular bipartite graphs for each $d \in \{3, 4, 5, 6\}$ as well as in the girth-$6$ projective plane incidence graphs $\mathrm{PG}(2, 2)$, $\mathrm{PG}(2, 3)$, and $\mathrm{PG}(2, 5)$. Proving $\Dbip(q, r) < \infty$ for $r \ge 3$ will require updating $A^*$ dynamically rather than holding it fixed.
+\end{problem}
+
+\begin{problem}[Unbounded codegree in $k$-partite hypergraphs]\label{prob:hypergraph}
+Can the bounded-codegree hypothesis $\Delta_2(H) \le \Delta$ (or $\Delta_1(L_u) \le \Delta$) in Theorem~\ref{thm:hypergraph}(b) be removed? Proposition~\ref{prop:star-obstruction} rules out independent vertex sampling for star links, but a star-link hypergraph may still contain a non-trivial $0 \pmod q$ induced subhypergraph found by non-independent (e.g.\ link-conditioned or sunflower-based) selection.
+\end{problem}
+
+\begin{problem}[Linear order in dense Ramsey graphs]\label{prob:dense-ramsey}
+Let $f_q^{\mathrm{nz}}(G)$ denote the maximum order of a non-trivial $0 \pmod q$ induced subgraph of $G$. Does every $n$-vertex graph $G$ with $\delta(G) \ge M(q)$ (or every worst-case dense Ramsey graph with $\alpha(G), \omega(G) = O(\log n)$) satisfy $f_q^{\mathrm{nz}}(G) = \Omega_q(n)$, or even $\omega(\log n)$? For $G(n, 1/2)$, Ferber, Hardiman, and Krivelevich~\cite{FHK2023} already proved linear-size induced subgraphs with all degrees $\equiv r \pmod q$ w.h.p.\ for every fixed $q \ge 2$ and $r$ (deleting at most $\alpha(G(n,1/2)) = O(\log n)$ isolated vertices gives $f_q^{\mathrm{nz}}(G(n,1/2)) = \Omega_q(n)$ w.h.p.). In worst-case Ramsey graphs, however, every induced bipartite subgraph has order at most $2\alpha(G) = O(\log n)$, blocking Theorem~\ref{thm:bipartite}(b). Moreover, lifting the $\F_2$-linear absorption proof of Ferber--Krivelevich~\cite{FK2022} from $q = 2$ to $q = 4$ meets a genuine algebraic barrier: factoring $d_S(v) \equiv 0 \pmod 4$ into binary bits, bit-$0$ is linear ($\sum_{u \in N(v)} x_u \equiv 0 \pmod 2$) whereas bit-$1$ is \emph{quadratic} over $\F_2$:
+\[
+  \left\lfloor \frac{d_S(v)}{2} \right\rfloor \;\equiv\; \binom{d_S(v)}{2} \;=\; \sum_{\{u, w\} \subseteq N(v)} x_u x_w \pmod 2.
+\]
+Resolving whether $f_4^{\mathrm{nz}}(G) = \omega(\log n)$ on dense Ramsey graphs therefore appears to require either second-moment/regularity methods on pseudorandom subgraphs or quadratic algebraic absorption over $\F_2$.
+\end{problem}
+
+\appendix
+
+%==============================================================================
+\section{Formal Verification in Lean~4 and Computational Certificates}\label{app:formal}
+%==============================================================================
+
+To eliminate any risk of subtle boundary errors (such as telescoping endpoints $j = m$ in the Beta-Binomial integral, $m < q$ modular bounds, or zero-degree isolated-vertex pruning), we formalized Theorem~\ref{thm:bipartite}(a)--(b)---parameterized by the classical Davenport-constant slope hypothesis \texttt{hDav} (with an unconditional instantiation at $q = 2$)---together with the deterministic $q = 3$ Fano-plane complement witness of Proposition~\ref{prop:fano-q3} in Lean~4 (\texttt{v4.33.1}, Mathlib \texttt{v4.33.1}):
+\begin{itemize}[leftmargin=1.8em]
+  \item \texttt{lean/InducedAFK.lean} ($1{,}591$ lines, $41$ declarations: $4$ \texttt{def}, $21$ \texttt{lemma}, $16$ \texttt{theorem}; namespace \texttt{InducedAFK}) proves Lemma~\ref{lem:order-stat}, the greedy peeling and calculus step $q\ln q - q + 1 \ge 0$ of Lemma~\ref{lem:davenport-peeling}, and Theorem~\ref{thm:bipartite}(a)--(b) via Mathlib's \texttt{(H.induce (F : Set V)).degree}. The Davenport hypothesis \texttt{hDav} is restricted to nonempty $A \subseteq L$ and $T \subseteq R$, with real slope $C \ge 0$ in \texttt{davenport\_peeling} and \texttt{bipartite\_induced\_afk\_margin}, and $C \ge 1$ in Theorem~\ref{thm:bipartite}(a)--(b) (accommodating Olson~\cite{Olson1969}, van Emde Boas--Kruyswijk~\cite{vEBK1969}/Meshulam~\cite{Meshulam1990}, and Wang~\cite{Wang2026} without modification). At $q = 2$, $C = 1$, \texttt{hDav\_mod2} discharges \texttt{hDav} unconditionally via \texttt{Module.finrank} over \texttt{ZMod 2}, yielding the unconditional theorem \texttt{bipartite\_induced\_afk\_mod2} ($\delta \ge 8$ and $\delta \ge 16$). The classical Davenport bounds for $q \ge 3$ and the finite fixed-$p$ constants of Theorem~\ref{thm:bipartite}(c) are outside the Lean development (the latter are certified in interval arithmetic below).
+  \item \texttt{lean/HeawoodMod3.lean} ($568$ lines, $24$ declarations: $8$ \texttt{def}, $13$ \texttt{lemma}, $3$ \texttt{theorem}; namespace \texttt{HeawoodMod3}) constructs the $14$-vertex $4$-regular bipartite complement \texttt{heawoodCompGraph} on \texttt{Fin 7} $\oplus$ \texttt{Fin 7} and formalizes the five-case Fano-plane incidence proof of Proposition~\ref{prop:fano-q3} (\texttt{heawoodCompGraph\_no\_mod3\_induced}), establishing $\Dbip(3) \ge 5$ and $M(3) \ge 5$ without brute-force kernel reflection.
+  \item \texttt{lean/VerifyAxioms.lean} ($80$ lines, $65$ \texttt{\#print axioms} commands) audits every public declaration across both modules. All three files compile cleanly under \texttt{lake build} and strict linter flags (\texttt{-DwarningAsError=true}, \texttt{autoImplicit=false}) with \textbf{0}~\texttt{sorry}, \textbf{0}~\texttt{admit}, \textbf{0}~\texttt{native\_decide}, \textbf{0}~\texttt{decide}, \textbf{0} custom \texttt{axiom}, and \textbf{0} warnings, depending solely on Lean's three standard foundational axioms \texttt{[propext, Classical.choice, Quot.sound]} (or a subset thereof).
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Main formally verified declarations in \texttt{lean/InducedAFK.lean} ($1{,}591$ lines, $41$ declarations) and \texttt{lean/HeawoodMod3.lean} ($568$ lines, $24$ declarations) under Lean~4 \texttt{v4.33.1} and Mathlib \texttt{v4.33.1}.}\label{tab:lean}
+\vspace{2pt}
+\footnotesize
+\begin{tabular}{@{}l p{8.8cm}@{}}
+\toprule
+Lean~4 declaration & Formalized mathematical content \\
+\midrule
+\multicolumn{2}{@{}l@{}}{\emph{Namespace \texttt{InducedAFK} (\texttt{lean/InducedAFK.lean}): Theorem~\ref{thm:bipartite}(a)--(b) modulo \texttt{hDav} and unconditional $q = 2$}} \\
+\midrule
+\texttt{betaBinomWeight\_eq\_tail\_sum} & FTC proof of the Beta-Binomial tail identity (Lemma~\ref{lem:order-stat}(i)). \\
+\texttt{betaBinomWeight\_nonneg} & Nonnegativity $a_j \ge 0$ for $0 \le j \le m$ (Lemma~\ref{lem:order-stat}(ii)). \\
+\texttt{betaBinomWeight\_antitone} & Monotonicity $a_0 \ge a_1 \ge \dots \ge a_m$ (Lemma~\ref{lem:order-stat}(ii)). \\
+\texttt{betaBinomWeight\_sum\_eq\_one} & Exact normalization $\sum_{j=0}^m a_j = 1$ (Lemma~\ref{lem:order-stat}(ii)). \\
+\texttt{betaBinomWeight\_zero\_le} & Peak bound $a_0 \le \frac{1}{(m+1)p_{\max}}$ (Lemma~\ref{lem:order-stat}(ii)). \\
+\texttt{betaBinomWeight\_mod\_zero\_ge} & Modular lower bound for $j \equiv 0 \pmod q$, $j \ge q$ (Lemma~\ref{lem:order-stat}(iii)). \\
+\texttt{betaBinomWeight\_mod\_res\_ge} & Shifted-residue lower bound for all $0 < r < q$ (Lemma~\ref{lem:order-stat}(iii)). \\
+\texttt{davenport\_vebk\_slope\_nonneg} & Calculus step $q \ln q - q + 1 \ge 0$ for $q \ge 1$ (Lemma~\ref{lem:davenport-peeling}). \\
+\texttt{davenport\_peeling} & Greedy zero-sum peeling over \texttt{ZMod q} for real $C \ge 0$ (Lemma~\ref{lem:davenport-peeling}). \\
+\texttt{inducedDeg\_eq\_induce\_degree} & Bridge from \texttt{inducedDeg H F v} to \texttt{(H.induce (F : Set V)).degree}. \\
+\texttt{bipartite\_induced\_afk\_margin} & Uniform-$p$ averaging, peeling, and safe isolation pruning ($C \ge 0$). \\
+\texttt{bipartite\_induced\_afk\_exists} & Existence at $\delta \ge 2 q^2 C$ ($C \ge 1$, Theorem~\ref{thm:bipartite}(a) modulo \texttt{hDav}). \\
+\texttt{bipartite\_induced\_afk\_linear} & Linear order at $\delta \ge 4 q^2 C$ ($C \ge 1$, Theorem~\ref{thm:bipartite}(b) modulo \texttt{hDav}). \\
+\texttt{bipartite\_induced\_afk} & Combined Theorem~\ref{thm:bipartite}(a)--(b) via \texttt{(H.induce (F : Set V)).degree}. \\
+\texttt{bipartite\_induced\_afk\_linear\_decimal} & Decimal bound $\frac{0.1464}{q}(|L|+|R|) + q < |F|$ (Theorem~\ref{thm:bipartite}(b)). \\
+\texttt{bipartite\_induced\_afk\_symm} & Symmetric wrapper removing $|L| \le |R|$ under two-sided $\delta$. \\
+\texttt{bipartite\_induced\_afk\_fintype} & \texttt{[Fintype V]} wrapper using \texttt{H.degree} and \texttt{Fintype.card V}. \\
+\texttt{hDav\_mod2} & Unconditional $q = 2, C = 1$ Davenport lemma via \texttt{Module.finrank}. \\
+\texttt{bipartite\_induced\_afk\_mod2} & Unconditional Theorem~\ref{thm:bipartite}(a)--(b) at $q = 2$ ($\delta \ge 8$, $\delta \ge 16$). \\
+\midrule
+\multicolumn{2}{@{}l@{}}{\emph{Namespace \texttt{HeawoodMod3} (\texttt{lean/HeawoodMod3.lean}): deterministic witness $\Dbip(3) \ge 5$ (Proposition~\ref{prop:fano-q3})}} \\
+\midrule
+\texttt{heawoodCompGraph\_bipartite} & Bipartition of the $14$-vertex Fano complement on \texttt{Fin 7} $\oplus$ \texttt{Fin 7}. \\
+\texttt{heawoodCompGraph\_four\_regular} & Exact $4$-regularity of \texttt{heawoodCompGraph}. \\
+\texttt{heawoodCompGraph\_no\_mod3\_induced} & Five-case Fano incidence proof of Proposition~\ref{prop:fano-q3} ($\Dbip(3) \ge 5$). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Computational certificates and fixed-$p$ witnesses.}
+All numerical entries in Tables~\ref{tab:master}, \ref{tab:lb}, and~\ref{tab:fixedp} are rigorously certified by \texttt{scripts/certify\_afk.py} (pure Python with $50$-digit outward-rounded \texttt{mpmath.iv} interval arithmetic and exact rational arithmetic, emitting \texttt{data/afk\_cert\_results.json} with zero compiled binary dependencies), and every table entry, inline constant, Lean~4 declaration, and BibTeX key in this manuscript is cross-checked programmatically against the certified JSON and Lean sources by \texttt{scripts/verify\_afk\_tables.py}. In addition to the configuration-model branch-and-bound certificates (Table~\ref{tab:lb}), the exhaustive $2^{14} - 1 = 16{,}383$-subset and HiGHS MILP check of Proposition~\ref{prop:fano-q3}, exact rational checks of Lemma~\ref{lem:order-stat}, exact integer evaluations of $D_0(k, q, \Delta)$ (e.g.\ $D_0(4, 3, 2) = 13{,}436{,}928$), and the exhaustive subset checks of Proposition~\ref{prop:binary-dav}, constructive MILP stress tests (\texttt{scipy.optimize.milp} / HiGHS) independently verified end-to-end witness extraction on:
+\begin{itemize}[leftmargin=1.8em]
+  \item random bipartite graphs for $q = 2, 3, 4$, producing exact non-trivial $0 \pmod q$ induced subgraphs of orders $60/110$ ($54.5\%$), $91/185$ ($49.2\%$), and $144/238$ ($60.5\%$);
+  \item an affine $3$-partite $3$-graph over $\F_{13}$ ($13 + 13 + 169 = 195$ vertices) at $q = 3$ satisfying the link-matching hypothesis $\Delta_1(L_u) = 1$ for every $u \in V_3$ (with global pair codegree $\Delta_2(H) = 13$ across $V_1 \times V_2$), yielding an induced $0 \pmod 3$ witness of $94/195$ vertices on parts $(4, 9, 81)$ with degrees in $[3, 63]$;
+  \item a non-linear bounded-link-degree $3$-partite $3$-graph built from $7 \times K_{2, 2}$ link blocks ($14 + 14 + 180 = 208$ vertices) at $q = 3$ satisfying $\Delta_1(L_u) = 2$ for every $u \in V_3$ (with global pair codegree $\Delta_2(H) = 40$), yielding an induced $0 \pmod 3$ witness of $87/208$ vertices on parts $(4, 5, 78)$ with all vertex degrees in $[3, 72]$ divisible by $3$.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\renewcommand{\arraystretch}{0.86}
+\caption{Interval-certified fixed-$p$ witnesses for Theorem~\ref{thm:bipartite}(c) (top, $11$ bipartite moduli) and Section~\ref{subsec:hyp-lin} (bottom, $6$ linear $k$-partite hypergraph pairs), verified in $50$-digit \texttt{mpmath.iv} by \texttt{scripts/certify\_afk.py}. In each row, $M_{\mathrm{tail}}$ is the minimal tail cutoff certifying $f_q^{\mathrm{lb}}(M_{\mathrm{tail}}, \rho) > \text{target}$ (with $\rho = p$ and target $C_q p$ for bipartite graphs, and $\rho = p^{k-1}$ and target $(k-1)C_q p$ for linear $k$-graphs), and the last column gives a sound outward-rounded lower bound on $\inf_{m \ge D} f_q(m, \rho) - \text{target}$ ($^*$for $q = 2$, see Table~\ref{tab:master}).}\label{tab:fixedp}
+\vspace{1pt}
+\footnotesize
+\begin{tabular}{@{}l r r r r@{}}
+\toprule
+Setting & Certified bound & Witness $p$ & $M_{\mathrm{tail}}$ & Cert.\ margin LB \\
+\midrule
+\multicolumn{5}{@{}l@{}}{\emph{Bipartite graphs (Theorem~\ref{thm:bipartite}(c) and Table~\ref{tab:master}; $D - 1$ verified uncertifiable for all $11$ rows)}} \\
+\midrule
+$q = 2$  & $\Dbip(2) \le 5^*$         & 0.316623  & 5      & $3.10 \times 10^{-2}$ \\
+$q = 3$  & $\Dbip(3) \le 20$          & 0.118184  & 20     & $4.45 \times 10^{-4}$ \\
+$q = 4$  & $\Dbip(4) \le 50$          & 0.065934  & 50     & $2.59 \times 10^{-4}$ \\
+$q = 5$  & $\Dbip(5) \le 97$          & 0.043614  & 107    & $1.34 \times 10^{-4}$ \\
+$q = 6$  & $\Dbip(6) \le 357$         & 0.014500  & 488    & $2.62 \times 10^{-5}$ \\
+$q = 7$  & $\Dbip(7) \le 256$         & 0.023115  & 494    & $2.45 \times 10^{-5}$ \\
+$q = 8$  & $\Dbip(8) \le 380$         & 0.016996  & 758    & $1.16 \times 10^{-5}$ \\
+$q = 9$  & $\Dbip(9) \le 546$         & 0.012883  & 1,113  & $6.44 \times 10^{-6}$ \\
+$q = 10$ & $\Dbip(10) \le 1{,}955$    & 0.0039091 & 4,028  & $4.51 \times 10^{-7}$ \\
+$q = 12$ & $\Dbip(12) \le 3{,}807$    & 0.0023277 & 7,980  & $6.53 \times 10^{-7}$ \\
+$q = 16$ & $\Dbip(16) \le 3{,}980$    & 0.0028544 & 8,554  & $8.05 \times 10^{-8}$ \\
+\midrule
+\multicolumn{5}{@{}l@{}}{\emph{Linear $k$-partite $k$-uniform hypergraphs (Section~\ref{subsec:hyp-lin})}} \\
+\midrule
+$k = 3,\, q = 2$ & $\Dlin(3, 2) \le 56$        & 0.204524 & 58      & $2.73 \times 10^{-3}$ \\
+$k = 3,\, q = 3$ & $\Dlin(3, 3) \le 619$       & 0.071880 & 620     & $1.32 \times 10^{-4}$ \\
+$k = 3,\, q = 4$ & $\Dlin(3, 4) \le 2{,}820$   & 0.038120 & 2,929   & $1.06 \times 10^{-5}$ \\
+$k = 4,\, q = 2$ & $\Dlin(4, 2) \le 879$       & 0.149254 & 894     & $2.95 \times 10^{-5}$ \\
+$k = 4,\, q = 3$ & $\Dlin(4, 3) \le 27{,}878$  & 0.051168 & 27,881  & $2.71 \times 10^{-6}$ \\
+$k = 4,\, q = 4$ & $\Dlin(4, 4) \le 244{,}627$ & 0.026410 & 260,802 & $1.71 \times 10^{-8}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+\vspace{-4pt}
+{\footnotesize
+\let\oldthebibliography\thebibliography
+\renewcommand{\thebibliography}[1]{\oldthebibliography{#1}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}\setlength{\parskip}{0pt}}
+\bibliographystyle{amsplain}
+\bibliography{refs}
+}
+
+\end{document}

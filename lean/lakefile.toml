@@ -1,7 +1,7 @@
 name = "induced_afk"
-version = "0.1.0"
+version = "0.2.0"
 keywords = ["math"]
-defaultTargets = ["InducedAFK"]
+defaultTargets = ["InducedAFK", "HeawoodMod3", "VerifyAxioms"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -14,3 +14,9 @@ rev = "v4.33.1"
 
 [[lean_lib]]
 name = "InducedAFK"
+
+[[lean_lib]]
+name = "HeawoodMod3"
+
+[[lean_lib]]
+name = "VerifyAxioms"

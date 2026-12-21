@@ -1,0 +1,106 @@
+\providecommand{\bysame}{\leavevmode\hbox to3em{\hrulefill}\thinspace}
+\providecommand{\MR}{\relax\ifhmode\unskip\space\fi MR }
+% \MRhref is called by the amsart/book/proc definition of \MR.
+\providecommand{\MRhref}[2]{%
+  \href{http://www.ams.org/mathscinet-getitem?mr=#1}{#2}
+}
+\providecommand{\href}[2]{#2}
+\begin{thebibliography}{10}
+
+\bibitem{AGGHY2025}
+J.~Ai, Q.~Guo, G.~Gutin, Y.~Hao, and A.~Yeo, \emph{Large induced subgraphs with prescribed degree parity}, preprint, arXiv:2509.01428, September 2025.
+
+\bibitem{AFK1984}
+N.~Alon, S.~Friedland, and G.~Kalai, \emph{Regular subgraphs of almost regular graphs}, J. Combin. Theory Ser. B \textbf{37} (1984), 79--91.
+
+\bibitem{Bender1974}
+E.~A. Bender, \emph{The asymptotic number of non-negative integer matrices with given row and column sums}, Discrete Math. \textbf{10} (1974), 217--223.
+
+\bibitem{BC1978}
+E.~A. Bender and E.~R. Canfield, \emph{The asymptotic number of labeled graphs with given degree sequences}, J. Combin. Theory Ser. A \textbf{24} (1978), 296--307.
+
+\bibitem{BRSWW1997}
+D.~M. Berman, A.~J. Radcliffe, A.~D. Scott, H.~Wang, and L.~Wargo, \emph{All trees contain a large induced subgraph having all degrees {$1 \pmod k$}}, Discrete Math. \textbf{175} (1997), 35--40.
+
+\bibitem{Bollobas1980}
+B.~Bollob{\'a}s, \emph{A probabilistic proof of an asymptotic formula for the number of labelled regular graphs}, European J. Combin. \textbf{1} (1980), 311--316.
+
+\bibitem{Caro1994}
+Y.~Caro, \emph{On induced subgraphs with odd degrees}, Discrete Math. \textbf{132} (1994), 23--28.
+
+\bibitem{CKR1994}
+Y.~Caro, I.~Krasikov, and Y.~Roditty, \emph{Zero-sum partition theorems for graphs}, Int. J. Math. Math. Sci. \textbf{17} (1994), 697--702.
+
+\bibitem{EKT2019}
+L.~Esperet, R.~J. Kang, and S.~Thomass{\'e}, \emph{Separation choosability and dense bipartite induced subgraphs}, Combin. Probab. Comput. \textbf{28} (2019), 720--732.
+
+\bibitem{FHK2023}
+A.~Ferber, L.~Hardiman, and M.~Krivelevich, \emph{On subgraphs with degrees of prescribed residues in the random graph}, Random Structures Algorithms \textbf{63} (2023), 192--214.
+
+\bibitem{FK2022}
+A.~Ferber and M.~Krivelevich, \emph{Every graph contains a linearly sized induced subgraph with all degrees odd}, Adv. Math. \textbf{406} (2022), 108534.
+
+\bibitem{GGWZ2026}
+W.~Gao, A.~Geroldinger, G.~Wang, and X.~Zeng, \emph{A disproof of the {van Emde Boas--Kruyswijk} conjecture on the {Davenport} constant}, preprint, arXiv:2611.24775, November 2026.
+
+\bibitem{GGHSZZ2026}
+Q.~Guo, G.~Gutin, Y.~Hao, Y.~Shi, Y.~Zhang, and Y.~Zhou, \emph{Bounds on odd and odd-even induced subgraphs}, preprint, arXiv:2608.02339, August 2026.
+
+\bibitem{Hunter2023}
+Z.~Hunter, \emph{A result on large induced subgraphs with prescribed residues in bipartite graphs}, Electron. J. Combin. \textbf{30} (2023), no.~1, \#P1.16.
+
+\bibitem{JS2023}
+O.~Janzer and B.~Sudakov, \emph{Resolution of the {Erd\H{o}s--Sauer} problem on regular subgraphs}, Forum Math. Pi \textbf{11} (2023), e19.
+
+\bibitem{KLW2026}
+P.~Kuang, J.~Lin, and Y.~Wang, \emph{Dense induced bipartite subgraphs under local sparsity}, preprint, arXiv:2611.26277, November 2026.
+
+\bibitem{KLST2020}
+M.~Kwan, S.~Letzter, B.~Sudakov, and T.~Tran, \emph{Dense induced bipartite subgraphs in triangle-free graphs}, Combinatorica \textbf{40} (2020), 283--305.
+
+\bibitem{Lovasz1979}
+L.~Lov{\'a}sz, \emph{{Combinatorial Problems and Exercises}}, North-Holland, Amsterdam, 1979.
+
+\bibitem{McKay1984}
+B.~D. McKay, \emph{Asymptotics for $0$-$1$ matrices with prescribed line sums}, Enumeration and Design (Waterloo, Ont., 1982), Academic Press, Toronto, 1984, pp.~225--238.
+
+\bibitem{Meshulam1990}
+R.~Meshulam, \emph{An uncertainty inequality and zero subsums}, Discrete Math. \textbf{84} (1990), 197--200.
+
+\bibitem{Ning2026}
+B.~Ning, \emph{Counterexamples to the {Alon--Friedland--Kalai} conjecture}, preprint, arXiv:2612.06621, December 2026.
+
+\bibitem{Oh2026}
+K.~Oh, \emph{Large induced subgraphs with all degrees congruent to {$1$} modulo {$k$}}, preprint, arXiv:2612.21746, December 2026.
+
+\bibitem{Olson1969}
+J.~E. Olson, \emph{A combinatorial problem on finite {Abelian} groups, {I}}, J. Number Theory \textbf{1} (1969), 8--10.
+
+\bibitem{PRS1995}
+L.~Pyber, V.~R{\"o}dl, and E.~Szemer{\'e}di, \emph{Dense graphs without $3$-regular subgraphs}, J. Combin. Theory Ser. B \textbf{63} (1995), 41--54.
+
+\bibitem{RS1995}
+A.~J. Radcliffe and A.~D. Scott, \emph{Every tree contains a large induced subgraph with all degrees odd}, Discrete Math. \textbf{140} (1995), 275--279.
+
+\bibitem{Robbins1955}
+H.~Robbins, \emph{A remark on {Stirling's} formula}, Amer. Math. Monthly \textbf{62} (1955), 26--29.
+
+\bibitem{Scott1992}
+A.~D. Scott, \emph{Large induced subgraphs with all degrees odd}, Combin. Probab. Comput. \textbf{1} (1992), 335--349.
+
+\bibitem{Scott2001}
+\bysame, \emph{On induced subgraphs with all degrees odd}, Graphs Combin. \textbf{17} (2001), 539--553.
+
+\bibitem{vEBK1969}
+P.~van Emde~Boas and D.~Kruyswijk, \emph{A combinatorial problem on finite {Abelian} groups {III}}, Report ZW-1969-008, Math. Centrum Amsterdam Afd. Zuivere Wisk., December 1969.
+
+\bibitem{Wang2026}
+G.~Wang, \emph{Disproving conjectures on the {Davenport} and {Narkiewicz} constants}, preprint, arXiv:2609.29878, September 2026.
+
+\bibitem{Wormald1999}
+N.~C. Wormald, \emph{Models of random regular graphs}, Surveys in Combinatorics, 1999, London Math. Soc. Lecture Note Ser., vol. 267, Cambridge Univ. Press, Cambridge, 1999, pp.~239--298.
+
+\bibitem{Zeng2026}
+Q.~Zeng, \emph{Large odd induced subgraphs via odd cuts}, preprint, arXiv:2607.23266, July 2026.
+
+\end{thebibliography}

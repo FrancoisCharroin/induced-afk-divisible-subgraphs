@@ -1,0 +1,34 @@
+# Lean 4 / Lake build artifacts
+.lake/
+lean/.lake/
+*.olean
+*.ilean
+*.trace
+
+# Python caches & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# LaTeX build artifacts
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.blg
+*.nav
+*.snm
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+.vscode/
+.idea/
